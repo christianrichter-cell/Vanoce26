@@ -1,4 +1,4 @@
-// id, název, rok, délka v minutách, skupina, jedna věta, kde ho pustit, plakát (číslo na images.justwatch.com, nebo celá adresa)
+// id, název, rok, délka v minutách, jedna věta, kde ho pustit (jen pro sestavení programu, na stránce se neukazuje), plakát (číslo na images.justwatch.com, nebo celá adresa)
 const FILMS = [
   { id: 1, title: "Tři oříšky pro Popelku", year: 1973, min: 84, text: "Popelka, kouzelné oříšky a princ, který ji musí nejdřív dohonit v zasněženém lese.", where: "ČT1 ve 20:40 nebo Oneplay", poster: "161221069" },
   { id: 2, title: "Pyšná princezna", year: 1952, min: 94, text: "Král Miroslav se převlékne za zahradníka, aby pyšnou Krasomilu naučil pokoře.", where: "Prima v 16:55 nebo Oneplay", poster: "328607820" },
@@ -16,7 +16,7 @@ const FILMS = [
   { id: 14, title: "Anděl Páně", year: 2005, min: 92, text: "Nešikovný anděl Petronel musí na Zemi napravit hříšníka a čert Uriáš mu to nijak neulehčuje.", where: "Netflix, HBO Max, Oneplay nebo zpětně z ČT1", poster: "112333393" },
   { id: 15, title: "Dařbuján a Pandrhola", year: 1959, min: 80, text: "Chudý Dařbuján má za kmotra Smrťáka a bohatý Pandrhola ho zavře do sudu.", where: "Oneplay nebo zpětně z Novy", poster: "240319618" },
   { id: 16, title: "Největší zázrak", year: 2025, min: 101, text: "Nepovedený čaroděj, krásná princezna a pekař, který se svým životem není spokojený.", where: "Zpětně z ČT1", poster: "https://ctfs.ceskatelevize.cz/img/khN2DpfuXFF254hh6go9edypDiCkli9zJvid6N5HSzM/rs:fit:640:544/sh:0.5/plain/s3/porady-s3/684acff60c744e39b30ac104/heroMobile/nejvetsi-zazrak.8628c.jpg" },
-  { id: 17, title: "Princezna stokrát jinak", year: 2026, min: 117, text: "Nová česká pohádka, kterou letos před Vánoci poprvé vysílala Nova.", where: "Oneplay nebo zpětně z Novy", poster: "346738726" },
+  { id: 17, title: "Princezna stokrát jinak", year: 2026, min: 117, text: "Úplně nová česká pohádka, letos poprvé.", where: "Oneplay nebo zpětně z Novy", poster: "346738726" },
   { id: 18, title: "S čerty nejsou žerty", year: 1984, min: 95, text: "Mlynářův syn Petr přijde o mlýn a skončí v pekle, odkud si čerti chodí pro zlou Dorotu.", where: "Oneplay", poster: "346461904" },
   { id: 19, title: "Anděl Páně 2", year: 2016, min: 96, text: "Petronel s Uriášem spadnou na Zemi zrovna v předvečer svatého Mikuláše.", where: "Netflix, HBO Max nebo Oneplay", poster: "252892821" },
   { id: 20, title: "Princezna zakletá v čase", year: 2020, min: 115, text: "Princezna Ellena prožívá svoje dvacáté narozeniny pořád dokola, dokud nezlomí kletbu.", where: "Netflix nebo HBO Max", poster: "243650256" },

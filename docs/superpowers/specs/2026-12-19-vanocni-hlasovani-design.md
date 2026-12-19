@@ -5,7 +5,7 @@
 
 ## Co to umí
 - Výběr jména bez hesla. Telefon si jméno pamatuje, jde přepnout.
-- 34 filmů ze `seznam-filmu.md`, vždy jeden na obrazovce: plakát, název, rok, délka, jedna věta, kde běží.
+- 34 filmů ze `seznam-filmu.md`, vždy jeden na obrazovce: plakát, název, rok, délka, jedna věta. Kde film běží, zůstává jen v datech (`films.js`, `seznam-filmu.md`) pro sestavení programu.
 - Hlas **Chci** (2), **Klidně** (1), **Je mi to jedno** (0, vědomé přeskočení), **Radši ne** (−1). Po hlasu se ukáže další film bez hlasu.
 - Řetěz 34 žárovek nahoře ukazuje postup, tahem prstu nebo klepnutím se listuje filmy.
 - Přehled všech plakátů s vlastními hlasy, odkud jde hlas změnit. Měnit jde i během prvního průchodu, potom se stránka vrátí na první film bez hlasu.

@@ -3,7 +3,7 @@ const { chromium } = require("playwright");
 const fs = require("fs"), path = require("path"), assert = require("assert");
 const server = require("./dev-server.js"), { FILMS } = require("../films.js");
 const out = path.join(__dirname, "out");
-const sizes = [[320, 568], [360, 640], [375, 667], [393, 852], [768, 1024], [1280, 800]];
+const sizes = [[320, 568], [360, 640], [375, 667], [390, 664], [390, 750], [393, 852], [768, 1024], [1280, 800]];
 const NOW = new Date("2026-12-20T18:00:00+01:00");
 
 const overflow = () => {
@@ -40,12 +40,16 @@ const overflow = () => {
     const page = await open(w, h, NOW, big);
     const check = async (where) => { for (const b of await page.evaluate(overflow)) problems.push(`${tag} ${where}: ${b}`); };
     const shot = (n, full) => page.screenshot({ path: `${out}/${tag}-${n}.png`, fullPage: !!full });
+    if (h >= 640 && !big && await page.evaluate(() => document.documentElement.scrollHeight > innerHeight + 1)) problems.push(`${tag}: úvod se nevejde na obrazovku`);
     await check("jména"); await shot("1-jmena");
     await page.getByRole("button", { name: "Káťa" }).click();
     let fits = 0;
     for (let i = 0; i < FILMS.length; i++) {
       await check(FILMS[i].title);
       if (await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight + 1)) fits++;
+      const seen = await page.evaluate(() => document.body.innerText);
+      if (/ČT|Nova|Prima|Netflix|Oneplay|HBO|Televize|CS Film|\d:\d\d/.test(seen)) problems.push(`${tag} ${FILMS[i].title}: je vidět vysílání`);
+      if (!seen.includes("Made By Káťa")) problems.push(`${tag}: chybí patička`);
       const dims = await page.locator(".choice").evaluateAll((all) => [...new Set(all.map((b) => { const r = b.getBoundingClientRect(); return `${Math.round(r.width)}x${Math.round(r.height)}`; }))]);
       if (dims.length !== 1) problems.push(`${tag}: tlačítka nejsou stejně velká: ${dims.join(", ")}`);
       if (i === 1 || i === 32) { await page.waitForTimeout(700); await shot("2-film" + (i + 1)); }

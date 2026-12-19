@@ -35,6 +35,7 @@
 
   function show(...nodes) {
     app.replaceChildren(...nodes);
+    document.body.classList.toggle("home", nodes[0].classList.contains("names"));
     window.scrollTo(0, 0);
   }
 
@@ -157,7 +158,7 @@
   function snow() {
     const box = el("div", { class: "snow", "aria-hidden": "true" });
     const tree = (x, y, s) => `<path transform="translate(${x} ${y}) scale(${s})" d="M0-60 13-36H6L18-16H9L23 6H3V14H-3V6H-23L-9-16H-18L-6-36H-13Z"/>`;
-    box.innerHTML = `<svg viewBox="0 0 480 120" preserveAspectRatio="xMidYMax slice"><g class="far">${tree(60, 74, .9)}${tree(98, 80, .6)}${tree(392, 70, 1)}${tree(432, 78, .7)}${tree(352, 82, .5)}</g><path class="hill" d="M-400 130V96Q-100 60 120 88T480 80T900 92V130Z"/></svg>`;
+    box.innerHTML = `<svg viewBox="0 0 480 120" preserveAspectRatio="xMidYMax slice"><g transform="translate(0 -16)"><g class="far">${tree(60, 74, .9)}${tree(98, 80, .6)}${tree(392, 70, 1)}${tree(432, 78, .7)}${tree(352, 82, .5)}</g><path class="hill" d="M-400 96Q-100 60 120 88T480 80T900 92V150H-400Z"/></g></svg>`;
     return box;
   }
 
@@ -205,8 +206,7 @@
       poster(f, true),
       el("h1", {}, f.title),
       el("p", { class: "meta" }, `${f.year}, ${f.approx ? "asi " : ""}${f.min} minut`),
-      el("p", { class: "text" }, f.text),
-      el("p", { class: "where" }, f.where));
+      el("p", { class: "text" }, f.text));
     const panel = el("div", { class: "vote" },
       el("div", { class: "choices" }, ...VOTES.map(option)),
       el("div", { class: "steps" },
