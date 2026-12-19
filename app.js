@@ -284,9 +284,9 @@
       bar(null),
       lights(-1),
       el("h1", {}, off ? "Hlasování skončilo" : n ? (n === FILMS.length ? "Všechny filmy" : `Zbývá ${n} ${plural(n)}`) : "Hotovo, díky!"),
-      el("p", {}, off ? "Tady jsou tvoje hlasy. Program na Štědrý den sestaví Chris."
+      el("p", {}, off ? "Tady jsou tvoje hlasy. Program na Štědrý den sestaví Káťa."
         : n ? "Klepnutím na plakát dáš filmu hlas, nebo ho změníš."
-        : "Hlasy jde měnit do 23. prosince do 20:00, stačí klepnout na plakát. Program na Štědrý den sestaví Chris."),
+        : "Hlasy jde měnit do 23. prosince do 20:00, stačí klepnout na plakát. Program na Štědrý den sestaví Káťa."),
       !off && n ? el("button", { class: "go", type: "button", onclick: start }, "Hlasovat dál") : null,
       ...VOTES.map(([value, label]) => group(value, label)),
       group(undefined, "Bez hlasu")));
