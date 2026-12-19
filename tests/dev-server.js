@@ -1,10 +1,11 @@
 // Místní server: stránka na http://localhost:8026 a skutečný Code.gs nad tabulkou v paměti na /exec.
 const http = require("http"), fs = require("fs"), path = require("path");
-const google = require("./fake-google.js")();
 const root = path.join(__dirname, "..");
 const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css" };
 const pages = new Set(["/index.html", "/style.css", "/app.js", "/films.js", "/config.js"]);
-module.exports = http.createServer((req, res) => {
+module.exports = function create() {
+const google = require("./fake-google.js")();
+const server = http.createServer((req, res) => {
   const url = req.url.split("?")[0].replace(/^\/$/, "/index.html");
   if (url === "/exec") {
     let body = "";
@@ -17,5 +18,7 @@ module.exports = http.createServer((req, res) => {
     res.end(fs.readFileSync(root + url));
   } else { res.statusCode = 404; res.end(); }
 });
-module.exports.google = google;
-if (require.main === module) module.exports.listen(8026, "127.0.0.1", () => console.log("http://localhost:8026"));
+server.google = google;
+return server;
+};
+if (require.main === module) module.exports().listen(8026, "127.0.0.1", () => console.log("http://localhost:8026"));

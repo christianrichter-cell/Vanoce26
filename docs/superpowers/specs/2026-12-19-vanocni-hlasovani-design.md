@@ -13,10 +13,10 @@
 - Uzávěrka 23. 12. 2026 ve 20:00, kontroluje ji stránka i server.
 
 ## Soukromí výsledků
-- Stránka nikdy neukazuje ani nestahuje cizí hlasy a nemá obrazovku s výsledky.
-- Server na čtení (GET) nevrací žádné hlasy. Výsledky jsou jen v soukromé tabulce Google.
-- Vlastní hlasy si pamatuje telefon. Na jiném telefonu se proto nezobrazí, v tabulce ale zůstanou.
-- Kdo má odkaz, může hlasovat pod kterýmkoliv jménem. To je vědomá cena za přihlášení bez hesla.
+- Stránka nemá obrazovku s výsledky. Načítá jen hlasy zvoleného jména, aby šlo pokračovat na jiném zařízení.
+- Server vrací jen hlasy jednoho jména, pořadí a souhrn nikdy. Ty jsou jen v soukromé tabulce Google.
+- Pravda je v tabulce, telefon drží kopii a neodeslané změny. Posílají se jen změněné hlasy.
+- Kdo má odkaz, může vybrat kterékoliv jméno, vidět jeho hlasy a měnit je. To je vědomá cena za přihlášení bez hesla.
 
 ## Zvažované cesty
 1. **GitHub Pages + tabulka Google (zvoleno):** stejně funguje svatební web, není potřeba nový účet a tabulka je soukromá.

@@ -64,6 +64,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 
 /* Horní lišta a řetěz */
 .voting { padding-bottom: 0; }
+.loading > p { margin-top: 30vh; color: var(--moss); text-align: center; }
 .bar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px; }
 .link { min-height: 44px; font-weight: 700; color: var(--moss); text-align: left; }
 .link:hover { color: var(--snow); }

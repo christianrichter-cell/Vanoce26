@@ -1,6 +1,7 @@
 /**
  * Vánoční hlasování: ukládá hlasy do téhle tabulky.
- * Výsledky se přes web nikdy neposílají ven, jsou vidět jen tady.
+ * Přes web jde načíst jen hlasy jednoho jména, aby mohl člověk pokračovat na jiném zařízení.
+ * Pořadí a souhrn všech se ven neposílají, jsou vidět jen tady.
  */
 const PEOPLE = ["Chris", "Káťa", "Markét", "Slávek", "Matouš", "Barča"];
 const DEADLINE = "2026-12-23T20:00:00+01:00";
@@ -34,7 +35,16 @@ function doPost(e) {
   } catch (err) {
     return reply_({ ok: false, error: "bad request" });
   }
-  return reply_(save_(data, new Date()));
+  return reply_(data && data.load === true ? load_(data.name) : save_(data, new Date()));
+}
+
+function load_(name) {
+  const person = PEOPLE.indexOf(name);
+  if (person < 0) return { ok: false, error: "bad request" };
+  const column = votesSheet_().getRange(2, person + 2, FILMS.length, 1).getValues();
+  const votes = {};
+  column.forEach(([word], i) => { if (word in POINTS) votes[i + 1] = POINTS[word]; });
+  return { ok: true, votes: votes };
 }
 
 function save_(data, now) {

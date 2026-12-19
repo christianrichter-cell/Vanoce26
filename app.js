@@ -15,6 +15,7 @@
   let fromOverview = false;
   let busy = false;
   let advance = 0;
+  let touched = false;
 
   function load(name) { return store.get("v26-votes-" + name) || {}; }
   const closed = () => Date.now() >= Date.parse(CONFIG.DEADLINE);
@@ -39,39 +40,60 @@
     window.scrollTo(0, 0);
   }
 
-  /* Ukládání: vždy jen jeden požadavek, vždy s posledním stavem. Nepotvrzené hlasy zůstávají v telefonu. */
+  /* Hlasy patří ke jménu: pravda je v tabulce, telefon drží kopii a změny, které se ještě neodeslaly. */
   let sending = false;
   let retry = 0;
   let hide = 0;
+  let revision = 0;
+  let syncedAt = -Infinity;
   function say(text, stay) {
     clearTimeout(hide);
     statusEl.textContent = text;
     statusEl.classList.toggle("stay", Boolean(stay));
     if (!stay) hide = setTimeout(() => { statusEl.textContent = ""; }, 1600);
   }
-  const pending = () => CONFIG.PEOPLE.filter((name) => store.get("v26-pending-" + name));
 
-  async function flush() {
-    if (sending || !CONFIG.ENDPOINT) return;
-    const name = pending()[0];
-    if (!name) return;
-    sending = true;
-    clearTimeout(retry);
-    const stamp = store.get("v26-pending-" + name);
-    let again = false;
+  function unsent(name) {
+    const saved = store.get("v26-pending-" + name);
+    // Starší verze stránky si pamatovala jen to, že něco chybí odeslat, ne co.
+    return typeof saved === "string" ? load(name) : saved || {};
+  }
+  const keepUnsent = (name, changes) => store.set("v26-pending-" + name, Object.keys(changes).length ? changes : null);
+  const waiting = () => CONFIG.PEOPLE.filter((name) => Object.keys(unsent(name)).length);
+
+  async function ask(message) {
+    const abort = new AbortController();
+    const timer = setTimeout(() => abort.abort(), 20000);
     try {
       const response = await fetch(CONFIG.ENDPOINT, {
         method: "POST",
         keepalive: true,
+        signal: abort.signal,
         headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ name, votes: load(name) }),
+        body: JSON.stringify(message),
       });
-      const result = await response.json();
+      return await response.json();
+    } finally { clearTimeout(timer); }
+  }
+
+  async function flush() {
+    if (sending || !CONFIG.ENDPOINT) return;
+    const name = waiting()[0];
+    if (!name) return;
+    sending = true;
+    clearTimeout(retry);
+    const changes = unsent(name);
+    let again = false;
+    try {
+      const result = await ask({ name, votes: changes });
       if (!result.ok && result.error !== "closed") throw new Error(result.error);
-      if (store.get("v26-pending-" + name) === stamp) store.set("v26-pending-" + name, null);
+      const rest = unsent(name);
+      for (const id of Object.keys(changes)) if (rest[id] === changes[id]) delete rest[id];
+      keepUnsent(name, rest);
+      revision++;
       if (result.ok) say("Uloženo");
-      else say("Hlasování už skončilo, poslední změna se neuložila.", true);
-      again = pending().length > 0;
+      else { say("Hlasování už skončilo, poslední změna se neuložila.", true); sync(); }
+      again = waiting().length > 0;
     } catch {
       say("Hlas zatím není odeslaný. Nech stránku otevřenou, zkusí to znovu.", true);
       retry = setTimeout(flush, 8000);
@@ -79,8 +101,38 @@
     sending = false;
     if (again) flush();
   }
-  window.addEventListener("online", flush);
-  document.addEventListener("visibilitychange", () => { if (!document.hidden) flush(); });
+
+  /* Načte hlasy z tabulky. Vrací false, když se to nepovedlo. */
+  async function sync() {
+    const name = person;
+    if (!name || !CONFIG.ENDPOINT) return true;
+    const from = revision;
+    let result;
+    try { result = await ask({ name, load: true }); } catch { return false; }
+    if (person !== name || !result.ok) return true;
+    // Mezitím se hlasovalo, odpověď už může být stará.
+    if (revision !== from) { setTimeout(sync, 1500); return true; }
+    syncedAt = performance.now();
+    const fresh = { ...result.votes, ...unsent(name) };
+    if (FILMS.every((f) => fresh[f.id] === votes[f.id])) return true;
+    votes = fresh;
+    store.set("v26-votes-" + name, votes);
+    refresh();
+    return true;
+  }
+
+  function refresh() {
+    if (busy || drag) { setTimeout(refresh, 400); return; }
+    if (app.querySelector(".overview")) draw(true);
+    else if (app.querySelector(".voting")) touched ? film() : start();
+  }
+
+  window.addEventListener("online", () => { flush(); sync(); });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) return;
+    flush();
+    if (performance.now() - syncedAt > 10000) sync();
+  });
 
   const posterUrl = (film) => film.poster.startsWith("https:") ? film.poster : `https://images.justwatch.com/poster/${film.poster}/s332/plakat.webp`;
 
@@ -178,8 +230,21 @@
   function enter(name) {
     person = name;
     store.set("v26-name", name);
+    open();
+  }
+
+  /* Na novém zařízení počká na hlasy z tabulky. Když už kopii má, ukáže ji hned a doplní na pozadí. */
+  async function open() {
+    const name = person;
     votes = load(name);
+    touched = false;
+    if (Object.keys(votes).length || !CONFIG.ENDPOINT) { start(); sync(); return; }
+    const waitingRoom = el("main", { class: "screen loading" }, bar(null), el("p", {}, "Načítám hlasy…"));
+    show(waitingRoom);
+    const loaded = await sync();
+    if (!waitingRoom.isConnected) return;
     start();
+    if (!loaded) { say("Dřívější hlasy se nepodařilo načíst, zkusí se to znovu."); setTimeout(sync, 8000); }
   }
 
   function start() {
@@ -251,7 +316,8 @@
   function vote(id, value) {
     votes[id] = value;
     store.set("v26-votes-" + person, votes);
-    store.set("v26-pending-" + person, `${Date.now()}-${Math.random()}`);
+    keepUnsent(person, { ...unsent(person), [id]: value });
+    revision++;
     flush();
     if (!CONFIG.ENDPOINT) say("Zkušební verze, hlasy se neodesílají.", true);
   }
@@ -392,6 +458,9 @@
   app.addEventListener("contextmenu", (event) => { if (event.target.closest("[data-film]")) event.preventDefault(); });
   app.addEventListener("dragstart", (event) => event.preventDefault());
 
-  person ? start() : names();
+  app.addEventListener("pointerdown", () => { touched = true; }, true);
+  app.addEventListener("keydown", () => { touched = true; }, true);
+
+  person ? open() : names();
   flush();
 })();
