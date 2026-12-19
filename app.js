@@ -85,7 +85,7 @@
   const posterUrl = (film) => film.poster.startsWith("https:") ? film.poster : `https://images.justwatch.com/poster/${film.poster}/s332/plakat.webp`;
 
   function poster(film, eager) {
-    const image = el("img", { alt: "", loading: eager ? null : "lazy", referrerpolicy: "no-referrer", src: posterUrl(film) });
+    const image = el("img", { alt: "", draggable: "false", loading: eager ? null : "lazy", referrerpolicy: "no-referrer", src: posterUrl(film) });
     image.onerror = () => image.remove();
     return el("div", { class: "poster" }, el("span", {}, film.title), image);
   }
@@ -248,17 +248,21 @@
     film();
   }
 
+  function vote(id, value) {
+    votes[id] = value;
+    store.set("v26-votes-" + person, votes);
+    store.set("v26-pending-" + person, `${Date.now()}-${Math.random()}`);
+    flush();
+    if (!CONFIG.ENDPOINT) say("Zkušební verze, hlasy se neodesílají.", true);
+  }
+
   function choose(f, value) {
     if (busy) return;
     if (closed()) return film();
     busy = true;
-    votes[f.id] = value;
-    store.set("v26-votes-" + person, votes);
-    store.set("v26-pending-" + person, `${Date.now()}-${Math.random()}`);
+    vote(f.id, value);
     app.querySelectorAll(".choice").forEach((b) => b.setAttribute("aria-pressed", String(b.classList.contains("c" + value))));
     drawLights(app.querySelector(".lights"), index);
-    flush();
-    if (!CONFIG.ENDPOINT) say("Zkušební verze, hlasy se neodesílají.", true);
     advance = setTimeout(() => {
       if (fromOverview || left() === 0) return overview();
       do { index = (index + 1) % FILMS.length; } while (voted(FILMS[index]));
@@ -267,30 +271,126 @@
   }
 
   function overview() {
+    draw(false);
+  }
+
+  function draw(keepPlace) {
     clearTimeout(advance);
     busy = false;
     const n = left();
     const off = closed();
+    const place = window.scrollY;
     const group = (value, label) => {
       const films = FILMS.filter((f) => votes[f.id] === value);
-      if (!films.length) return null;
-      return el("section", {},
-        el("h2", {}, label),
-        el("ul", { class: `grid g${value}` }, ...films.map((f) => el("li", {},
-          el("button", { type: "button", onclick: () => { index = FILMS.indexOf(f); fromOverview = true; film(); } },
-            poster(f), el("span", { class: "title" }, f.title))))));
+      if (value === undefined && !films.length) return null;
+      return el("section", { class: `group g${value ?? "none"}`, "data-drop": value ?? null },
+        el("h2", {}, label, el("span", { class: "count" }, String(films.length))),
+        films.length
+          ? el("ul", { class: "grid" }, ...films.map((f) => el("li", {},
+              el("button", { type: "button", "data-film": f.id, onclick: () => { index = FILMS.indexOf(f); fromOverview = true; film(); } },
+                poster(f), el("span", { class: "title" }, f.title)))))
+          : el("p", { class: "empty" }, off ? "Žádný film" : "Zatím nic, můžeš sem přetáhnout plakát."));
     };
     show(el("main", { class: "screen overview" },
       bar(null),
       lights(-1),
       el("h1", {}, off ? "Hlasování skončilo" : n ? (n === FILMS.length ? "Všechny filmy" : `Zbývá ${n} ${plural(n)}`) : "Hotovo, díky!"),
       el("p", {}, off ? "Tady jsou tvoje hlasy. Program na Štědrý den sestaví Káťa."
-        : n ? "Klepnutím na plakát dáš filmu hlas, nebo ho změníš."
-        : "Hlasy jde měnit do 23. prosince do 20:00, stačí klepnout na plakát. Program na Štědrý den sestaví Káťa."),
+        : "Hlas změníš klepnutím na plakát. Nebo plakát podrž a přetáhni do jiné skupiny."),
+      off || n ? null : el("p", {}, "Měnit jde do 23. prosince do 20:00. Program na Štědrý den sestaví Káťa."),
       !off && n ? el("button", { class: "go", type: "button", onclick: start }, "Hlasovat dál") : null,
       ...VOTES.map(([value, label]) => group(value, label)),
       group(undefined, "Bez hlasu")));
+    if (keepPlace) window.scrollTo(0, place);
   }
+
+  /* Přetahování plakátů v přehledu. Prstem se plakát nejdřív podrží, aby šla stránka normálně posouvat. */
+  let drag = null;
+  let scrolledAt = 0;
+  window.addEventListener("scroll", () => { scrolledAt = performance.now(); }, { passive: true });
+  const dock = el("div", { class: "dock", "aria-hidden": "true" }, ...VOTES.map(([value, label]) => el("div", { class: `choice c${value}`, "data-drop": value }, label)));
+  document.body.append(dock);
+
+  function lift() {
+    const source = drag.button.querySelector(".poster");
+    const size = source.getBoundingClientRect();
+    drag.active = true;
+    drag.ghost = source.cloneNode(true);
+    drag.ghost.classList.add("ghost");
+    drag.ghost.style.width = `${size.width}px`;
+    document.body.append(drag.ghost);
+    drag.button.classList.add("lifted");
+    document.body.classList.add("dragging");
+    navigator.vibrate?.(15);
+    follow();
+    drag.frame = requestAnimationFrame(scrollNearEdge);
+  }
+
+  function follow() {
+    const target = document.elementFromPoint(drag.x, drag.y)?.closest("[data-drop]") || null;
+    // Nad spodní lištou se plakát zmenší a zvedne nad prst, aby byl vidět název skupiny.
+    const pose = target && dock.contains(target) ? "translate(-50%, -100%) translateY(-18px) scale(.45)" : "translate(-50%, -70%) rotate(-3deg)";
+    drag.ghost.style.transform = `translate(${drag.x}px, ${drag.y}px) ${pose}`;
+    if (target === drag.target) return;
+    drag.target?.classList.remove("over");
+    target?.classList.add("over");
+    drag.target = target;
+  }
+
+  function scrollNearEdge() {
+    if (!drag?.active) return;
+    const floor = dock.getBoundingClientRect().top;
+    const by = drag.y < 90 ? -9 : drag.y > floor - 60 && drag.y < floor ? 9 : 0;
+    if (by) { window.scrollBy(0, by); follow(); }
+    drag.frame = requestAnimationFrame(scrollNearEdge);
+  }
+
+  function release(drop) {
+    if (!drag) return;
+    const { active, blocked, since, target, id, ghost, button, timer, frame } = drag;
+    clearTimeout(timer);
+    cancelAnimationFrame(frame);
+    drag = null;
+    if (!active && !(blocked && performance.now() - since > 300)) return;
+    // Po puštění přijde ještě klepnutí, to už film otevřít nemá.
+    const swallow = (event) => { event.preventDefault(); event.stopPropagation(); };
+    window.addEventListener("click", swallow, { capture: true, once: true });
+    setTimeout(() => window.removeEventListener("click", swallow, { capture: true }), 60);
+    if (!active) return;
+    ghost.remove();
+    button.classList.remove("lifted");
+    target?.classList.remove("over");
+    document.body.classList.remove("dragging");
+    if (!drop || !target || closed()) return;
+    const value = Number(target.dataset.drop);
+    if (votes[id] === value) return;
+    vote(id, value);
+    draw(true);
+    app.querySelector(`[data-film="${id}"]`)?.classList.add("moved");
+  }
+
+  app.addEventListener("pointerdown", (event) => {
+    const button = event.target.closest("[data-film]");
+    if (!button || event.button || drag || closed()) return;
+    drag = { button, id: Number(button.dataset.film), pointer: event.pointerId, mouse: event.pointerType === "mouse", x0: event.clientX, y0: event.clientY, x: event.clientX, y: event.clientY, active: false, since: performance.now() };
+    // Dokud stránka po švihnutí dojíždí, patří dotyk prohlížeči a tah by se přerušil.
+    drag.blocked = !drag.mouse && drag.since - scrolledAt < 100;
+    if (!drag.mouse && !drag.blocked) drag.timer = setTimeout(lift, 320);
+  });
+  document.addEventListener("pointermove", (event) => {
+    if (!drag || event.pointerId !== drag.pointer) return;
+    drag.x = event.clientX;
+    drag.y = event.clientY;
+    if (drag.active) return follow();
+    const far = Math.hypot(drag.x - drag.x0, drag.y - drag.y0);
+    if (drag.mouse ? far > 6 : far > 10) drag.mouse ? lift() : release(false);
+  });
+  document.addEventListener("pointerup", (event) => { if (drag?.pointer === event.pointerId) release(true); });
+  document.addEventListener("pointercancel", (event) => { if (drag?.pointer === event.pointerId) release(false); });
+  document.addEventListener("keydown", (event) => { if (event.key === "Escape") release(false); });
+  document.addEventListener("touchmove", (event) => { if (drag?.active && event.cancelable) event.preventDefault(); }, { passive: false });
+  app.addEventListener("contextmenu", (event) => { if (event.target.closest("[data-film]")) event.preventDefault(); });
+  app.addEventListener("dragstart", (event) => event.preventDefault());
 
   person ? start() : names();
   flush();

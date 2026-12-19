@@ -14,7 +14,7 @@ const overflow = () => {
     const n = walk.currentNode, p = n.parentElement;
     if (!n.data.trim() || p.closest("script,noscript") || (p.closest(".poster") && p.closest(".poster").querySelector("img"))) continue;
     const r = document.createRange(); r.selectNodeContents(n);
-    const box = (p.closest(".ball,.choice,.go,.link,.status,.poster,.grid li") || p).getBoundingClientRect();
+    const box = (p.closest(".ball,.choice,.go,.link,.status,.poster,.grid li,.count,.empty") || p).getBoundingClientRect();
     for (const b of r.getClientRects()) if (b.left < -0.5 || b.right > W + 0.5 || b.left < box.left - 1 || b.right > box.right + 1 || (p.closest(".ball,.choice,.poster") && (b.top < box.top - 2 || b.bottom > box.bottom + 2))) { bad.push(n.data); break; }
   }
   return bad;
@@ -28,6 +28,7 @@ const overflow = () => {
   const open = async (w, h, at = NOW, big = false) => {
     const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: w < 700 ? 2 : 1, hasTouch: w < 700, reducedMotion: "reduce" });
     const page = await ctx.newPage();
+    page.setDefaultTimeout(12000);
     page.on("pageerror", (e) => problems.push("chyba: " + e.message));
     await page.clock.setFixedTime(at);
     if (big) await page.addInitScript(() => document.addEventListener("DOMContentLoaded", () => { document.documentElement.style.fontSize = "150%"; }));
@@ -50,7 +51,7 @@ const overflow = () => {
       const seen = await page.evaluate(() => document.body.innerText);
       if (/ČT|Nova|Prima|Netflix|Oneplay|HBO|Televize|CS Film|\d:\d\d/.test(seen)) problems.push(`${tag} ${FILMS[i].title}: je vidět vysílání`);
       if (!seen.includes("Made By Káťa")) problems.push(`${tag}: chybí patička`);
-      const dims = await page.locator(".choice").evaluateAll((all) => [...new Set(all.map((b) => { const r = b.getBoundingClientRect(); return `${Math.round(r.width)}x${Math.round(r.height)}`; }))]);
+      const dims = await page.locator("#app .choice").evaluateAll((all) => [...new Set(all.map((b) => { const r = b.getBoundingClientRect(); return `${Math.round(r.width)}x${Math.round(r.height)}`; }))]);
       if (dims.length !== 1) problems.push(`${tag}: tlačítka nejsou stejně velká: ${dims.join(", ")}`);
       if (i === 1 || i === 32) { await page.waitForTimeout(700); await shot("2-film" + (i + 1)); }
       await page.getByRole("button", { name: "Další", exact: true }).click();
@@ -127,6 +128,69 @@ const overflow = () => {
     await page.context().close();
     return "řetěz prstem, změny hlasu během zadávání i zpětně: v pořádku";
   };
+  const dragging = async () => {
+    const page = await open(375, 667);
+    const name = "Markét", column = 3;
+    await page.evaluate((n) => { const v = {}; for (let i = 1; i <= 34; i++) v[i] = i <= 20 ? 2 : 1; localStorage.setItem("v26-name", JSON.stringify(n)); localStorage.setItem("v26-votes-" + n, JSON.stringify(v)); }, name);
+    await page.reload();
+    const saved = (id) => page.evaluate(([n, i]) => JSON.parse(localStorage.getItem("v26-votes-" + n))[i], [name, id]);
+    const synced = () => page.waitForFunction((n) => localStorage.getItem("v26-pending-" + n) === "null", name);
+    const cell = (id) => server.google.sheets["Hlasy"].cells[id][column];
+    const middle = async (selector) => { const b = await page.locator(selector).boundingBox(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; };
+    const cdp = await page.context().newCDPSession(page);
+    const touch = (type, at) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: at ? [at] : [] });
+    assert.equal(await page.locator(".group").count(), 4);
+    assert.equal(await page.locator(".group .empty").count(), 2);
+    // Rychlé přejetí prstem jen posouvá stránku.
+    let from = await middle('[data-film="4"]');
+    await touch("touchStart", from);
+    for (let i = 1; i <= 10; i++) await touch("touchMove", { x: from.x, y: from.y - i * 20 });
+    await touch("touchEnd");
+    await touch("touchStart", from); await page.waitForTimeout(400);
+    assert.equal(await page.locator(".ghost").count(), 0, "při dojíždění se plakát nechytá");
+    await touch("touchEnd");
+    await page.getByRole("heading", { name: "Hotovo, díky!" }).waitFor();
+    await page.evaluate(() => new Promise((done) => { let y = scrollY, still = 0; const t = setInterval(() => { still = scrollY === y ? still + 1 : 0; y = scrollY; if (still > 3) { clearInterval(t); done(); } }, 60); }));
+    assert.ok(await page.evaluate(() => scrollY) > 60, "stránka se má posunout");
+    assert.equal(await page.locator(".ghost").count(), 0);
+    // Podržet, přetáhnout na spodní lištu, pustit.
+    const place = await page.evaluate(() => scrollY);
+    from = await middle('[data-film="7"]');
+    await touch("touchStart", from);
+    await page.waitForTimeout(450);
+    assert.equal(await page.locator(".ghost").count(), 1);
+    const to = await middle('.dock [data-drop="-1"]');
+    for (let i = 1; i <= 8; i++) await touch("touchMove", { x: from.x + ((to.x - from.x) * i) / 8, y: from.y + ((to.y - from.y) * i) / 8 });
+    assert.equal(await page.locator(".dock .over").textContent(), "Radši ne");
+    for (const b of await page.evaluate(overflow)) problems.push("přetahování: " + b);
+    await page.screenshot({ path: out + "/pretahovani.png" });
+    await touch("touchEnd");
+    await page.waitForFunction(() => !document.querySelector(".ghost"));
+    assert.equal(await saved(7), -1);
+    assert.equal(await page.locator('.g-1 [data-film="7"]').count(), 1);
+    assert.ok(Math.abs(await page.evaluate(() => scrollY) - place) < 260, "přehled má zůstat na místě");
+    await synced();
+    assert.equal(cell(7), "Radši ne");
+    assert.equal(cell(8), "Chci");
+    // Puštění mimo skupiny a Escape nic nezmění.
+    await page.evaluate(() => scrollTo(0, 0));
+    from = await middle('[data-film="1"]');
+    await page.mouse.move(from.x, from.y); await page.mouse.down(); await page.mouse.move(from.x + 30, from.y, { steps: 4 }); await page.keyboard.press("Escape"); await page.mouse.up();
+    assert.equal(await saved(1), 2);
+    // Myší rovnou do skupiny na stránce. Po puštění se nesmí otevřít film.
+    const wide = await open(1280, 1600);
+    await wide.evaluate(() => { const v = {}; for (let i = 1; i <= 34; i++) v[i] = i <= 20 ? 2 : 1; localStorage.setItem("v26-name", '"Matouš"'); localStorage.setItem("v26-votes-Matouš", JSON.stringify(v)); });
+    await wide.reload();
+    const a = await wide.locator('[data-film="2"]').boundingBox(), z = await wide.locator(".g1 h2").boundingBox();
+    await wide.mouse.move(a.x + 20, a.y + 20); await wide.mouse.down(); await wide.mouse.move(z.x + 100, z.y + 10, { steps: 10 }); await wide.mouse.up();
+    assert.equal(await wide.locator('.g1 [data-film="2"]').count(), 1);
+    await wide.waitForTimeout(150);
+    await wide.getByRole("heading", { name: "Hotovo, díky!" }).waitFor();
+    await wide.locator('[data-film="2"]').click();
+    await wide.getByRole("heading", { name: "Pyšná princezna" }).waitFor();
+    await page.context().close(); await wide.context().close();
+    return "přetahování prstem i myší včetně zápisu do tabulky: v pořádku";
+  };
   const closed = async () => {
     const page = await open(375, 667, new Date("2026-12-23T20:00:01+01:00"));
     await page.getByRole("button", { name: "Matouš" }).click();
@@ -150,7 +214,7 @@ const overflow = () => {
     await ctx.close();
     return "výpadek plakátů: zkontrolováno";
   };
-  const jobs = [...sizes.map((s) => () => layout(s)), () => layout([360, 640], true), voting, closed, noPosters, chain];
+  const jobs = [...sizes.map((s) => () => layout(s)), () => layout([360, 640], true), voting, closed, noPosters, chain, dragging];
   const [part, of] = (process.argv[2] || "0/1").split("/").map(Number);
   const results = await Promise.allSettled(jobs.filter((_, i) => i % of === part).map((job) => job()));
   for (const r of results) { if (r.status === "rejected") problems.push(String(r.reason).slice(0, 500)); else console.log(r.value); }
