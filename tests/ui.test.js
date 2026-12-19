@@ -249,7 +249,7 @@ const overflow = () => {
   };
   const closed = async () => {
     const server = await site();
-    const page = await open(server, 375, 667, new Date("2026-12-23T20:00:01+01:00"));
+    const page = await open(server, 375, 667, new Date("2026-12-23T12:00:01+01:00"));
     await page.getByRole("button", { name: "Matouš" }).click();
     await page.getByRole("heading", { name: "Hlasování skončilo" }).waitFor();
     await page.getByRole("button", { name: "Klaus" }).click();

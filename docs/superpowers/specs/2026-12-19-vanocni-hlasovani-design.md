@@ -10,7 +10,7 @@
 - Řetěz 34 žárovek nahoře ukazuje postup, tahem prstu nebo klepnutím se listuje filmy.
 - Přehled všech plakátů s vlastními hlasy, odkud jde hlas změnit. Měnit jde i během prvního průchodu, potom se stránka vrátí na první film bez hlasu.
 - V přehledu má každá skupina svůj barevný pruh. Plakát jde podržet a přetáhnout do jiné skupiny, na stránce nebo na spodní liště. Změna se hned uloží.
-- Uzávěrka 23. 12. 2026 ve 20:00, kontroluje ji stránka i server.
+- Uzávěrka 23. 12. 2026 ve 12:00, kontroluje ji stránka i server.
 
 ## Soukromí výsledků
 - Stránka nemá obrazovku s výsledky. Načítá jen hlasy zvoleného jména, aby šlo pokračovat na jiném zařízení.

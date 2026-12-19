@@ -220,7 +220,7 @@
     store.set("v26-name", null);
     show(el("main", { class: "screen names" },
       el("h1", {}, "Na co budeme koukat na Štědrý den?"),
-      el("p", {}, closed() ? "Hlasování skončilo 23. prosince ve 20:00." : "Vyber svoje jméno. Hlasovat jde do 23. prosince do 20:00."),
+      el("p", {}, closed() ? "Hlasování skončilo 23. prosince ve 12:00." : "Vyber svoje jméno. Hlasovat jde do 23. prosince do 12:00."),
       el("div", { class: "tree" }, ...CONFIG.PEOPLE.map((name) =>
         el("button", { class: "bauble", type: "button", onclick: () => enter(name) },
           el("span", { class: "string" }), el("span", { class: "cap" }), el("span", { class: "ball" }, name)))),
@@ -363,7 +363,7 @@
       el("h1", {}, off ? "Hlasování skončilo" : n ? (n === FILMS.length ? "Všechny filmy" : `Zbývá ${n} ${plural(n)}`) : "Hotovo, díky!"),
       el("p", {}, off ? "Tady jsou tvoje hlasy. Program na Štědrý den sestaví Káťa."
         : "Hlas změníš klepnutím na plakát. Nebo plakát podrž a přetáhni do jiné skupiny."),
-      off || n ? null : el("p", {}, "Měnit jde do 23. prosince do 20:00. Program na Štědrý den sestaví Káťa."),
+      off || n ? null : el("p", {}, "Měnit jde do 23. prosince do 12:00. Program na Štědrý den sestaví Káťa."),
       !off && n ? el("button", { class: "go", type: "button", onclick: start }, "Hlasovat dál") : null,
       ...VOTES.map(([value, label]) => group(value, label)),
       group(undefined, "Bez hlasu")));

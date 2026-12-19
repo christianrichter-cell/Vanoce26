@@ -4,7 +4,7 @@
  * Pořadí a souhrn všech se ven neposílají, jsou vidět jen tady.
  */
 const PEOPLE = ["Chris", "Káťa", "Markét", "Slávek", "Matouš", "Barča"];
-const DEADLINE = "2026-12-23T20:00:00+01:00";
+const DEADLINE = "2026-12-23T12:00:00+01:00";
 const WORDS = { "2": "Chci", "1": "Klidně", "0": "Je mi to jedno", "-1": "Radši ne" };
 const POINTS = { "Chci": 2, "Klidně": 1, "Je mi to jedno": 0, "Radši ne": -1 };
 const FILMS = [

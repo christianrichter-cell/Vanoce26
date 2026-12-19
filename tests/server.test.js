@@ -46,7 +46,8 @@ test("odmítne cizí jméno, neznámý film, jiný hlas a vzorec", () => {
   assert.equal(JSON.parse(g.doPost({ postData: { contents: "{" } }).text).ok, false);
 });
 test("po uzávěrce nic neuloží", () => {
-  assert.deepEqual(plain(load().save_({ name: "Chris", votes: { 1: 2 } }, new Date("2026-12-23T20:00:00+01:00"))), { ok: false, error: "closed" });
+  assert.deepEqual(plain(load().save_({ name: "Chris", votes: { 1: 2 } }, new Date("2026-12-23T12:00:00+01:00"))), { ok: false, error: "closed" });
+  assert.equal(load().save_({ name: "Chris", votes: { 1: 2 } }, new Date("2026-12-23T11:59:59+01:00")).ok, true);
 });
 test("načtení podle jména vrátí jen hlasy toho jména, i po uzávěrce", () => {
   const g = load();
