@@ -167,6 +167,32 @@ const overflow = () => {
     return "myš, prohození, výměna, zásobník, ruční čas, návrh, živé výsledky: v pořádku";
   };
 
+  const history = async () => {
+    const s = await site(), ctx = await context(1280, 800, false), page = await enter(s, ctx);
+    const start = () => page.locator("[data-key=f30]").getAttribute("aria-label").then((t) => t.match(/\d+:\d\d/)[0]);
+    const quiet = () => page.waitForFunction(() => !localStorage.getItem("v26-program-neodeslano"));
+    const undo = page.getByRole("button", { name: /Vrátit zpět/ }), redo = page.getByRole("button", { name: /Provést znovu/ });
+    const move = async (time) => { await page.locator("[data-key=f30]").click(); await page.getByLabel("Začátek").fill(time); await page.getByRole("button", { name: "Uložit" }).click(); await page.waitForFunction((t) => document.querySelector("[data-key=f30]").getAttribute("aria-label").includes(" " + t + " až"), time); };
+    assert.ok(await undo.isDisabled() && await redo.isDisabled());
+    for (const t of ["11:30", "11:35", "11:40", "11:45"]) await move(t);
+    assert.equal(await undo.innerText(), "Zpět (4)");
+    for (const t of ["11:40", "11:35", "11:30"]) { await undo.click(); assert.equal(await start(), t); }
+    await redo.click(); assert.equal(await start(), "11:35"); assert.equal(await redo.innerText(), "Znovu (2)");
+    await quiet(); assert.equal(at(s, "f30"), "11:35");
+    // Historie přežije zavření stránky, zkratky dělají totéž co tlačítka.
+    await page.reload(); await page.locator("[data-key=f30]").waitFor();
+    assert.equal(await undo.innerText(), "Zpět (2)"); assert.equal(await redo.innerText(), "Znovu (2)");
+    await page.keyboard.press("Control+z"); assert.equal(await start(), "11:30");
+    await page.keyboard.press("Control+Shift+z"); await page.keyboard.press("Control+y"); assert.equal(await start(), "11:40");
+    // Nová úprava zahodí kroky dopředu.
+    await move("11:50"); assert.ok(await redo.isDisabled()); await quiet();
+    // Cizí změna historii zruší, jinak by ji krok zpět potichu přepsal.
+    const p = s.program(); s.ask({ saveProgram: { blocks: p.blocks.filter((b) => b.key !== "f7") }, rev: p.rev, password: PASS });
+    await page.reload(); await page.locator("[data-spare='7']").waitFor(); assert.ok(await undo.isDisabled());
+    await ctx.close();
+    return "víc kroků zpět i znovu, zkratky, zavření stránky: v pořádku";
+  };
+
   const finger = async () => {
     const s = await site(), ctx = await context(390, 750), page = await enter(s, ctx);
     const cdp = await ctx.newCDPSession(page);
@@ -215,7 +241,7 @@ const overflow = () => {
     return "heslo, dvě zařízení, výpadek sítě: v pořádku";
   };
 
-  const jobs = [exact, mouse, finger, trouble, ...sizes.map((x) => layout(x)), layout([360, 640], true)];
+  const jobs = [exact, mouse, history, finger, trouble, ...sizes.map((x) => layout(x)), layout([360, 640], true)];
   const [part, parts] = (process.argv[2] || "0/1").split("/").map(Number);
   for (const job of jobs.filter((_, i) => i % parts === part)) { try { console.log(await job()); } catch (e) { problems.push(e.stack.split("\n").slice(0, 6).join("\n")); } }
   await browser.close(); servers.forEach((s) => { s.closeAllConnections(); s.close(); });

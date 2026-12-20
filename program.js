@@ -6,6 +6,7 @@
   const dialog = document.getElementById("detail");
   const KEY = "v26-program-heslo";
   const PENDING = "v26-program-neodeslano";
+  const HISTORY = "v26-program-historie";
   const store = {
     get(key) { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } },
     set(key, value) { try { value === null ? localStorage.removeItem(key) : localStorage.setItem(key, JSON.stringify(value)); } catch { /* soukromé okno */ } },
@@ -18,6 +19,7 @@
   let published = false;
   let view = "ours";
   let undo = [];
+  let redo = [];
 
   function el(tag, props = {}, ...children) {
     const node = document.createElement(tag);
@@ -93,6 +95,7 @@
     take(r.program);
     const unsent = store.get(PENDING);
     if (unsent) { blocks = unsent.blocks; rev = unsent.rev; sent = unsent.sent || null; dirty = true; }
+    recall();
     build();
     render();
     if (dirty) save();
@@ -111,14 +114,31 @@
   let sent = null;
   const same = (a, b) => JSON.stringify(S.sorted(a).map((x) => [x.key, x.film, x.title, x.min, x.start])) === JSON.stringify(S.sorted(b).map((x) => [x.key, x.film, x.title, x.min, x.start]));
 
+  /* Historie přežije i zavření stránky. Platí jen k programu, ze kterého vznikla. */
+  const remember = () => store.set(HISTORY, undo.length || redo.length ? { undo, redo, blocks } : null);
+  function forget() { undo = []; redo = []; remember(); }
+  function recall() {
+    const old = store.get(HISTORY);
+    if (old && same(old.blocks, blocks)) { undo = old.undo; redo = old.redo; } else forget();
+  }
+
   function change(next, message) {
     undo.push(blocks);
-    if (undo.length > 50) undo.shift();
+    if (undo.length > 100) undo.shift();
+    redo = [];
     apply(next, message);
   }
+  function travel(from, to) {
+    if (!from.length || view !== "ours" || drag) return;
+    to.push(blocks);
+    apply(from.pop());
+  }
+  const back = () => travel(undo, redo);
+  const forward = () => travel(redo, undo);
   function apply(next, message) {
     blocks = next;
     dirty = true;
+    remember();
     store.set(PENDING, { blocks, rev, sent });
     render();
     say(message || "Ukládám…", true);
@@ -149,9 +169,9 @@
         else {
           dirty = false;
           store.set(PENDING, null);
-          undo = [];
           take(r.program);
           if (!r.program) blocks = S.PROPOSAL;
+          forget();
           saving = false;
           if (drag) release(false);
           render();
@@ -184,7 +204,7 @@
     try { r = await ask({ editor: true }); } catch { return; }
     if (!r.ok || dirty || saving || drag || blocks !== from) return;
     votes = r.votes;
-    if (r.program && r.program.rev !== rev) { take(r.program); undo = []; }
+    if (r.program && r.program.rev !== rev) { take(r.program); forget(); }
     render();
   }
   document.addEventListener("visibilitychange", () => { if (!document.hidden) { if (dirty) save(); else refresh(); } });
@@ -216,7 +236,8 @@
     parts.bar.replaceChildren(
       el("div", { class: "tabs" }, tab("ours", "Náš program"), tab("draft", "Návrh")),
       el("div", { class: "tools" },
-        button("Vrátit zpět", () => { const back = undo.pop(); if (back) apply(back); }, "link", { disabled: !undo.length || view !== "ours" }),
+        button(undo.length ? `Zpět (${undo.length})` : "Zpět", back, "link", { disabled: !undo.length || view !== "ours", "aria-label": `Vrátit zpět, kroků: ${undo.length}` }),
+        button(redo.length ? `Znovu (${redo.length})` : "Znovu", forward, "link", { disabled: !redo.length || view !== "ours", "aria-label": `Provést znovu, kroků: ${redo.length}` }),
         el("a", { class: "link", href: "vysledky", target: "_blank", rel: "noopener" }, "Rodinný program")));
     const start = () => { view = "ours"; change(S.PROPOSAL); };
     if (view === "draft") parts.note.replaceChildren(el("p", {}, "Návrh slouží jen k porovnání. Upravuje se Náš program."), same(blocks, S.PROPOSAL) && published ? "" : button("Začít znovu z návrhu", start));
@@ -471,7 +492,13 @@
   });
   document.addEventListener("pointerup", (event) => { if (drag?.pointer === event.pointerId) release(true); });
   document.addEventListener("pointercancel", (event) => { if (drag?.pointer === event.pointerId) release(false); });
-  document.addEventListener("keydown", (event) => { if (event.key === "Escape") release(false); });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") release(false);
+    const key = event.key.toLowerCase();
+    if (!(event.metaKey || event.ctrlKey) || !votes || dialog.open || event.target.closest?.("input, select") || !["z", "y"].includes(key)) return;
+    event.preventDefault();
+    key === "y" || event.shiftKey ? forward() : back();
+  });
   document.addEventListener("touchmove", (event) => { if (drag?.active && event.cancelable) event.preventDefault(); }, { passive: false });
   app.addEventListener("contextmenu", (event) => { if (event.target.closest("[data-key], [data-spare]")) event.preventDefault(); });
   app.addEventListener("dragstart", (event) => event.preventDefault());

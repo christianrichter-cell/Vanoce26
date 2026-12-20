@@ -17,7 +17,7 @@ Hlasy jsou kompletní. Chris s Káťou chtějí z výsledků poskládat reálný
 - Filmy mimo program jsou v zásobníku podle bodů. Každý film může být v programu jednou.
 - Jídlo, dárky a Harry Potter (25. 12. od 9:00, díly 1 a 2, 130 minut) jsou bloky jako ostatní. Jdou přidat i vlastní.
 - Stránka upozorní, když film v danou chvíli ještě není kde pustit (jen živé vysílání, které teprve přijde).
-- Zpět vrátí poslední úpravy.
+- Zpět a Znovu procházejí až 100 úprav, historie přežije zavření stránky na stejném zařízení.
 
 ## Výchozí návrh
 24. 12.: 9:15 Nesmrtelná teta, 11:05 Klaus, 12:55 Obušku, z pytle ven! (k obědu, film nevyžaduje plnou pozornost), 14:15 Anděl Páně 2, 16:05 Šíleně smutná princezna, 17:40 večeře a dárky, 18:55 S čerty nejsou žerty, 20:40 Tři oříšky pro Popelku, 22:15 Shrek, 23:55 Pelíšky.
