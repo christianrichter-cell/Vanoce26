@@ -15,7 +15,7 @@ const by = (key) => S.PROPOSAL.find((b) => b.key === key);
 
 test("návrh má všude pauzu, skutečné délky a nic nepustitelného", () => {
   ok(S.PROPOSAL);
-  for (const b of S.PROPOSAL) { if (b.film) assert.equal(b.min, FILMS[b.film - 1].min); assert.ok(!S.note(b)?.warn, b.key); }
+  for (const b of S.PROPOSAL) { if (b.film) assert.equal(b.min, { f7: 100, f1: 85 }[b.key] || FILMS[b.film - 1].min); assert.ok(!S.note(b)?.warn, b.key); }
   assert.equal(S.end(by("f30")) <= S.DAYS[1].free, true);
   assert.equal(S.note(by("f1")).text, "Živě ČT1 20:40");
 });
@@ -53,6 +53,25 @@ test("náhodné tahy nikdy neporuší pauzy", () => {
     const next = i % 3 ? S.drop(blocks, a, rnd(2) ? 400 + rnd(1300) : 1900 + rnd(500)) : a === b ? null : S.swap(blocks, a.key, b.key);
     if (next) { ok(next); assert.equal(next.length, blocks.length); blocks = next; }
   }
+});
+test("jen živě v televizi trvá film i s reklamami", () => {
+  const honza = S.film(10, 600);
+  assert.equal(honza.min, 86);
+  const live = S.drop([honza, S.film(13, 1000)], honza, 1105);
+  assert.deepEqual(live.map((b) => [b.key, b.start, b.min]), [["f13", 1000, 70], ["f10", 1105, 105]]);
+  assert.equal(S.note(live[1]).text, "Živě Nova 18:25");
+  // O pět minut později už to není živě a délka je zase skutečná.
+  assert.equal(S.drop(live, live[1], 1110)[1].min, 86);
+  assert.equal(S.note(S.film(10, 1110)), null);
+  // Co je za živým filmem, se odsune až za konec vysílání.
+  const next = S.drop([S.film(13, 1200)], honza, 1105); ok(next);
+  assert.equal(S.clock(next[1].start), "20:20");
+});
+test("uložený program se starými délkami se srovná i s pauzami", () => {
+  const old = [{ key: "f19", film: 19, min: 60, start: 600 }, { key: "x1", title: "Oběd", min: 45, start: 670 }, { key: "f23", film: 23, min: 125, start: 900 }];
+  const r = S.fit(old); ok(r);
+  assert.deepEqual(r.map((b) => [b.min, S.clock(b.start)]), [[99, "10:00"], [45, "11:50"], [82, "15:00"]]);
+  assert.deepEqual(S.fit(r), r);
 });
 test("první mezera", () => {
   assert.equal(S.firstGap([], 100), 540);

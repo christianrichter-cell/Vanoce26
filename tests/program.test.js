@@ -199,8 +199,8 @@ const overflow = () => {
     s.ask({ saveProgram: { blocks: [{ key: "f23", film: 23, min: 125, start: 780 }, S.film(21, 1435), S.film(8, 600)] }, rev: 0, password: PASS });
     const page = await ctx.newPage(); await page.goto(url(s, "program"));
     await page.getByLabel("Heslo").fill(PASS); await page.getByRole("button", { name: "Otevřít" }).click();
-    await page.getByText("Ať žijí duchové! 86 min").waitFor();
-    assert.equal(s.program().blocks.find((b) => b.film === 23).min, 86);
+    await page.getByText("se opravila délka").waitFor();
+    assert.equal(s.program().blocks.find((b) => b.film === 23).min, 82);
     assert.match(await page.locator("[data-key=f23]").innerText(), /Oneplay\nZpětně Televize Seznam, út 22\. 12\. ve 20:10/);
     assert.match(await page.locator("[data-key=f8]").innerText(), /Do 10:55 není kde pustit/);
     await page.locator("[data-key=f21]").click();

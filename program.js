@@ -102,15 +102,17 @@
     if (dirty) save();
   }
 
-  /* Když se u filmu zpřesní délka, zkrátí se i v uloženém programu. */
-  const exactLength = (list) => list.map((b) => (b.film && b.min > filmOf(b).min ? { ...b, min: filmOf(b).min } : b));
+  /* Když se u filmů zpřesní délka, srovná se i uložený program. */
   function correct() {
-    const wrong = blocks.filter((b) => b.film && b.min > filmOf(b).min);
-    if (!wrong.length) return;
-    blocks = exactLength(blocks);
+    const next = S.fit(blocks);
+    const before = new Map(blocks.map((b) => [b.key, b]));
+    const count = next.filter((b) => b.min !== before.get(b.key).min).length;
+    const moved = next.some((b) => b.start !== before.get(b.key).start);
+    if (!count && !moved) return;
+    blocks = next;
     dirty = true;
     remember();
-    corrected = `Opravila se délka: ${wrong.map((b) => `${title(b)} ${filmOf(b).min} min`).join(", ")}.`;
+    corrected = `U ${count} ${count === 1 ? "filmu" : "filmů"} se opravila délka.${moved ? " Některé začátky se kvůli tomu posunuly." : ""}`;
   }
   let corrected = "";
 
@@ -149,7 +151,7 @@
   const back = () => travel(undo, redo);
   const forward = () => travel(redo, undo);
   function apply(next, message) {
-    blocks = exactLength(next);
+    blocks = S.fit(next);
     dirty = true;
     remember();
     store.set(PENDING, { blocks, rev, sent });
@@ -370,7 +372,7 @@
         f ? poster(f) : null,
         el("div", {},
           el("h2", {}, f ? f.title : inside ? b.title : "Nový blok"),
-          f ? el("p", {}, `${f.year}, ${f.min} minut, ${bodu(points(f.id))}`) : null)),
+          f ? el("p", {}, `${f.year}, ${f.min} minut${inside && b.min !== f.min ? `, živě v televizi ${b.min}` : ""}, ${bodu(points(f.id))}`) : null)),
       whereFull(b, inside ? b.start : gap ?? 1200),
       f ? el("dl", {}, [[2, "Chci"], [1, "Klidně"], [0, "Je mi to jedno"], [-1, "Radši ne"]].filter(([v]) => who(f.id, v).length).map(([v, label]) => [el("dt", { class: "v" + v }, label), el("dd", {}, who(f.id, v).join(", "))])) : null,
       still ? null : el("div", { class: "fields" },
@@ -393,7 +395,7 @@
       const next = { ...b, ...(f ? {} : { title: name.value.trim(), min: Math.max(5, Number(length.value)) }) };
       if (!f && !next.title) { error.textContent = "Doplň název."; return; }
       const { from, to } = S.DAYS[d];
-      if (start < from || start + next.min > to) { error.textContent = `Osa pro ${d ? "25" : "24"}. prosince je od ${S.clock(from)} do ${S.clock(to)}.`; return; }
+      if (start < from || start + S.sized(next, start).min > to) { error.textContent = `Osa pro ${d ? "25" : "24"}. prosince je od ${S.clock(from)} do ${S.clock(to)}.`; return; }
       if (put(next, start)) dialog.close();
       else error.textContent = "Nevejde se. Nejdřív z toho dne něco vyhoď nebo zkrať.";
     };
@@ -471,6 +473,7 @@
     drag.ghost.classList.toggle("bad", kind !== "none" && kind !== "out" && !result);
     if (placed) {
       const d = S.day(placed.start);
+      drag.slot.style.setProperty("--h", placed.min);
       drag.slot.style.setProperty("--at", placed.start - S.DAYS[d].from);
       if (drag.slot.parentNode !== parts.tracks[d]) parts.tracks[d].append(drag.slot);
     } else drag.slot.remove();

@@ -9,7 +9,16 @@ const SCHEDULE = (() => {
     { name: "Štědrý den", date: "čtvrtek 24. prosince", from: 480, to: 1620 },
     { name: "Boží hod", date: "pátek 25. prosince", from: 1920, to: 2340, free: 2280 },
   ];
-  const film = (id, start) => ({ key: "f" + id, film: id, min: films[id - 1].min, start });
+  /* Vysílání, které začíná přesně v tu chvíli. */
+  const liveAt = (id, start) => places[id]?.tv.find(([from]) => from === start) || null;
+  /* Film má skutečnou délku. Jen když se na něj kouká živě, trvá i s reklamami do konce vysílání. */
+  function sized(b, start = b.start) {
+    if (!b.film) return b;
+    const live = liveAt(b.film, start);
+    const min = live ? live[1] - live[0] : films[b.film - 1].min;
+    return min === b.min ? b : { ...b, min };
+  }
+  const film = (id, start) => sized({ key: "f" + id, film: id, min: 0, start });
   const PROPOSAL = [
     film(7, 555), film(31, 665), film(13, 775), film(19, 855), film(5, 965),
     { key: "vecere", title: "Večeře a dárky", min: 65, start: 1060 },
@@ -32,13 +41,17 @@ const SCHEDULE = (() => {
       let free = DAYS[d].from;
       for (const b of blocks.filter((x) => day(x.start) === d)) {
         const start = Math.max(b.start, free);
-        if (start + b.min > DAYS[d].to) return null;
-        result.push(start === b.start ? b : { ...b, start });
-        free = up(start + b.min + PAUSE);
+        const placed = sized(start === b.start ? b : { ...b, start });
+        if (end(placed) > DAYS[d].to) return null;
+        result.push(placed);
+        free = up(end(placed) + PAUSE);
       }
     }
     return result;
   }
+
+  /* Srovná délky v hotovém programu. Když se pak den nevejde, nechá začátky být. */
+  const fit = (blocks) => settle(sorted(blocks)) || blocks.map((b) => sized(b));
 
   /* Položí blok na čas: co má střed nad ním, zůstane, zbytek se odsune. */
   function drop(blocks, block, start) {
@@ -86,7 +99,7 @@ const SCHEDULE = (() => {
   function find(block, start = block.start) {
     const place = places[block.film || block.key];
     if (!place) return null;
-    const live = place.tv.find(([from]) => Math.abs(from - start) <= STEP) || null;
+    const live = liveAt(block.film || block.key, start);
     const back = place.tv.filter((a) => a !== live && a[0] < start && a[0] >= start - WEEK).reverse();
     const later = place.tv.filter((a) => a !== live && a[0] > start);
     const online = place.from && start < place.from ? [] : place.online;
@@ -102,6 +115,6 @@ const SCHEDULE = (() => {
     return { warn: true, text: first ? `Do ${day(first) === day(block.start) ? clock(first % 1440) : when(first).replace(/ ve? /, " ")} není kde pustit` : "Není kde pustit" };
   }
 
-  return { STEP, PAUSE, DAYS, PROPOSAL, film, end, day, snap, clock, sorted, drop, swap, replace, firstGap, when, find, note };
+  return { STEP, PAUSE, DAYS, PROPOSAL, film, sized, fit, end, day, snap, clock, sorted, drop, swap, replace, firstGap, when, find, note };
 })();
 if (typeof module !== "undefined") module.exports = SCHEDULE;

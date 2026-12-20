@@ -1,6 +1,6 @@
 # Štědrý den 2026: seznam k hlasování
 
-Stav k 19. 12. 2026. Odsouhlasený seznam, 34 filmů. **Kde film najít je od 20. 12. ověřené znovu a přesnější v `kde.js`** (ukazuje se na /program). Oproti tabulkám níž jsou na Oneplay i Princ a Večernice, Nesmrtelná teta, Princ Bajaja, Honza málem králem, S tebou mě baví svět (také Netflix) a Ať žijí duchové!. Skutečné délky: Princ a Večernice 86, S tebou mě baví svět 83, Ať žijí duchové! 86 minut.
+Stav k 19. 12. 2026. Odsouhlasený seznam, 34 filmů. **Kde film najít je od 20. 12. ověřené znovu a přesnější v `kde.js`** (ukazuje se na /program). Oproti tabulkám níž jsou na Oneplay i Princ a Večernice, Nesmrtelná teta, Princ Bajaja, Honza málem králem, S tebou mě baví svět (také Netflix) a Ať žijí duchové!. Skutečné délky bez reklam jsou ve `films.js`, ověřené na Oneplay, HBO Max a ČSFD; minuty v tabulkách níž už neplatí.
 
 - **Délka** je čistý čas filmu. Vlnovka (~) znamená délku vysílacího okna včetně reklam.
 - **Zpětně** znamená, že film běžel před Štědrým dnem a šel by pustit z archivu televize. Jestli ho archiv opravdu nabídne, záleží na operátorovi.
