@@ -1,5 +1,5 @@
 const test = require("node:test"), assert = require("node:assert");
-const S = require("../schedule.js"), { FILMS } = require("../films.js");
+const S = require("../schedule.js"), { FILMS } = require("../films.js"), { PLACES } = require("../kde.js");
 const times = (blocks) => Object.fromEntries(blocks.map((b) => [b.key, S.clock(b.start)]));
 const ok = (blocks) => {
   for (const d of [0, 1]) {
@@ -54,14 +54,37 @@ test("náhodné tahy nikdy neporuší pauzy", () => {
     if (next) { ok(next); assert.equal(next.length, blocks.length); blocks = next; }
   }
 });
-test("první mezera a upozornění na film, který ještě nikde neběžel", () => {
+test("první mezera", () => {
   assert.equal(S.firstGap([], 100), 540);
   assert.equal(S.firstGap([S.film(1, 545)], 100), 640);
   assert.equal(S.firstGap(S.PROPOSAL, 159), null);
+});
+test("upozorní na film, který v tu chvíli není kde pustit", () => {
   assert.deepEqual(S.note(S.film(24, 600)), { warn: true, text: "Do 20:15 není kde pustit" });
   assert.equal(S.note(S.film(24, 1300)), null);
   assert.equal(S.note(S.film(14, 600)), null);
-  assert.equal(S.note({ ...by("potter"), start: 1930 }).warn, true);
-  const only = FILMS.filter((f) => S.airing(f.id).only).map((f) => f.id);
-  assert.deepEqual(only, [6, 7, 8, 9, 10, 22, 24, 27]);
+  assert.equal(S.note({ ...by("potter"), start: 1930 }).text, "Do 9:00 není kde pustit");
+  // Bez předplatného jsou jen tyhle.
+  assert.deepEqual(FILMS.filter((f) => !PLACES[f.id].online.length).map((f) => f.id), [8, 16, 24, 27, 33, 34]);
+});
+test("kde film najít: živě, zpětně nejvýš sedm dní, až potom", () => {
+  const f = S.find(S.film(21, 1435));
+  assert.equal(f.online.length, 3);
+  assert.deepEqual(f.back.map((a) => `${a[2]} ${S.when(a[0])}`), ["ČT1 čt 24. 12. ve 22:05", "CS Film čt 24. 12. ve 12:00", "FilmBox+ One st 23. 12. ve 20:00", "CS Film út 22. 12. ve 20:00"]);
+  assert.deepEqual(f.later.map((a) => a[2]), ["FilmBox+ One"]);
+  assert.equal(S.find(S.film(21, 1325)).live[2], "ČT1");
+  // Princezna stokrát jinak: 18. 12. ve 20:20 je 25. 12. po 20:20 už pryč, 24. 12. ještě ne.
+  assert.equal(S.find(S.film(17, 600)).back.length, 2);
+  assert.equal(S.find(S.film(17, 1440 + 1300)).back.length, 1);
+  assert.equal(S.when(-8640 + 555), "pá 18. 12. v 9:15");
+  assert.equal(S.when(2125), "pá 25. 12. v 11:25");
+});
+test("každý film má záznam, odkazy vedou na správné služby a časy dávají smysl", () => {
+  const hosts = { Netflix: "www.netflix.com", "HBO Max": "play.hbomax.com", Oneplay: "www.oneplay.cz" };
+  for (const f of FILMS) {
+    const p = PLACES[f.id];
+    assert.ok(p.online.length || p.tv.length || p.file, f.title);
+    for (const [name, url] of p.online) { assert.equal(new URL(url).host, hosts[name]); assert.equal(new URL(url).search, ""); }
+    for (const [from, to] of p.tv) assert.ok(to - from >= f.min - 8 && to - from < f.min + 70 && from >= -7 * 1440 && to < 3000, `${f.title} ${from} ${to}`);
+  }
 });

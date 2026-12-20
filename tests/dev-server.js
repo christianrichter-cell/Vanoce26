@@ -2,7 +2,7 @@
 const http = require("http"), fs = require("fs"), path = require("path");
 const root = path.join(__dirname, "..");
 const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css" };
-const pages = new Set(["/index.html", "/style.css", "/app.js", "/films.js", "/config.js", "/schedule.js", "/program.html", "/program.css", "/program.js", "/vysledky.html", "/vysledky.css", "/vysledky.js"]);
+const pages = new Set(["/index.html", "/style.css", "/app.js", "/films.js", "/config.js", "/schedule.js", "/kde.js", "/program.html", "/program.css", "/program.js", "/vysledky.html", "/vysledky.css", "/vysledky.js"]);
 module.exports = function create() {
 const google = require("./fake-google.js")();
 const server = http.createServer((req, res) => {

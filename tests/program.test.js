@@ -67,7 +67,7 @@ const overflow = () => {
     await page.evaluate(() => document.querySelector(".tray").style.position = "static");
     await page.screenshot({ path: `${out}/program-${tag}-cela.png`, fullPage: true });
     await page.evaluate(() => document.querySelector(".tray").style.position = "");
-    for (const sel of ["[data-key=f19]", "[data-key=potter]", "[data-spare='33']"]) {
+    for (const sel of ["[data-key=f19]", "[data-key=f21]", "[data-key=potter]", "[data-spare='33']"]) {
       await page.locator(sel).click(); await check(page, "detail " + sel);
       if (sel.includes("f19")) await page.screenshot({ path: `${out}/program-${tag}-detail.png` });
       await page.getByRole("button", { name: "Zavřít" }).click();
@@ -109,11 +109,11 @@ const overflow = () => {
   };
 
   const mouse = async () => {
-    const s = await site(), ctx = await context(1280, 800, false), page = await enter(s, ctx);
+    const s = await site(), ctx = await context(1280, 950, false), page = await enter(s, ctx);
     assert.equal(s.program(), null);
     const family = await (await context(390, 750)).newPage();
     await family.goto(url(s, "vysledky")); await family.getByText("Program se ještě skládá").waitFor();
-    const k = 1.3;
+    const k = 1.52;
     const pull = async (from, dx, dy, look) => { await page.mouse.move(from.x, from.y); await page.mouse.down(); await page.mouse.move(from.x + dx / 2, from.y + dy / 2, { steps: 4 }); await page.mouse.move(from.x + dx, from.y + dy, { steps: 6 }); if (look) await look(); await page.mouse.up(); };
     // Posun o půl hodiny dolů odsune to, co je pod ním.
     await pull(await center(page, "[data-key=f31]"), 0, 30 * k, async () => {
@@ -193,6 +193,25 @@ const overflow = () => {
     return "víc kroků zpět i znovu, zkratky, zavření stránky: v pořádku";
   };
 
+  const where = async () => {
+    const s = await site(), ctx = await context(390, 750);
+    // Starší uložený program s délkou i s reklamami se po otevření opraví.
+    s.ask({ saveProgram: { blocks: [{ key: "f23", film: 23, min: 125, start: 780 }, S.film(21, 1435), S.film(8, 600)] }, rev: 0, password: PASS });
+    const page = await ctx.newPage(); await page.goto(url(s, "program"));
+    await page.getByLabel("Heslo").fill(PASS); await page.getByRole("button", { name: "Otevřít" }).click();
+    await page.getByText("Ať žijí duchové! 86 min").waitFor();
+    assert.equal(s.program().blocks.find((b) => b.film === 23).min, 86);
+    assert.match(await page.locator("[data-key=f23]").innerText(), /Oneplay\nZpětně Televize Seznam, út 22\. 12\. ve 20:10/);
+    assert.match(await page.locator("[data-key=f8]").innerText(), /Do 10:55 není kde pustit/);
+    await page.locator("[data-key=f21]").click();
+    const card = await page.locator(".where").innerText();
+    for (const t of ["Netflix", "HBO Max", "Oneplay", "Zpětně v TV", "ČT1, čt 24. 12. ve 22:05", "CS Film, út 22. 12. ve 20:00", "Až potom"]) assert.ok(card.includes(t), t + " chybí: " + card);
+    assert.equal(await page.getByRole("link", { name: "Oneplay" }).getAttribute("href"), "https://www.oneplay.cz/film/2230-pelisky");
+    await page.screenshot({ path: `${out}/program-kde.png` });
+    await ctx.close();
+    return "kde film najít, oprava délky: v pořádku";
+  };
+
   const finger = async () => {
     const s = await site(), ctx = await context(390, 750), page = await enter(s, ctx);
     const cdp = await ctx.newCDPSession(page);
@@ -201,7 +220,7 @@ const overflow = () => {
     await page.getByRole("button", { name: "Ukázat hned" }).click(); await saved(page); await page.waitForTimeout(3600);
     await page.locator("[data-key=f7]").evaluate((n) => scrollTo(0, n.getBoundingClientRect().top + scrollY - 150)); await page.waitForTimeout(250);
     const a = await center(page, "[data-key=f7]"), top = await page.evaluate(() => scrollY);
-    await pull(a, a.x, a.y - 15 * 1.55); await touch("touchEnd"); await saved(page);
+    await pull(a, a.x, a.y - 15 * 1.68); await touch("touchEnd"); await saved(page);
     assert.equal(at(s, "f7"), "9:00"); assert.equal(await page.evaluate(() => scrollY), top, "stránka se při tahu posunula");
     // Rychlé přejetí jen posouvá stránku.
     const b = await center(page, "[data-key=f7]");
@@ -241,7 +260,7 @@ const overflow = () => {
     return "heslo, dvě zařízení, výpadek sítě: v pořádku";
   };
 
-  const jobs = [exact, mouse, history, finger, trouble, ...sizes.map((x) => layout(x)), layout([360, 640], true)];
+  const jobs = [exact, mouse, history, where, finger, trouble, ...sizes.map((x) => layout(x)), layout([360, 640], true)];
   const [part, parts] = (process.argv[2] || "0/1").split("/").map(Number);
   for (const job of jobs.filter((_, i) => i % parts === part)) { try { console.log(await job()); } catch (e) { problems.push(e.stack.split("\n").slice(0, 6).join("\n")); } }
   await browser.close(); servers.forEach((s) => { s.closeAllConnections(); s.close(); });

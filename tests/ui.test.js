@@ -46,6 +46,7 @@ const overflow = () => {
     if (h >= 640 && !big && await page.evaluate(() => document.documentElement.scrollHeight > innerHeight + 1)) problems.push(`${tag}: úvod se nevejde na obrazovku`);
     await check("jména"); await shot("1-jmena");
     await page.getByRole("button", { name: "Káťa" }).click();
+    await page.locator("#app .choice").first().waitFor();
     let fits = 0;
     for (let i = 0; i < FILMS.length; i++) {
       await check(FILMS[i].title);

@@ -1,4 +1,4 @@
-.planner { --k: .096875rem; --ruler: 52px; display: block; padding-bottom: 210px; }
+.planner { --k: .105rem; --ruler: 52px; display: block; padding-bottom: 210px; }
 .planner #app { display: block; }
 .planner h2 { font-size: 1.35rem; }
 .planner small { font: 400 1rem/1.3 "Bellota Text", "Trebuchet MS", sans-serif; color: var(--moss); }
@@ -43,16 +43,22 @@
 .words b { font-size: 1.0625rem; }
 .time { color: var(--moss); font-size: .9375rem; }
 .info { margin-top: 3px; color: var(--mint); font-size: .875rem; }
+.find { margin-top: 2px; color: var(--snow); font-size: .875rem; line-height: 1.2; }
+.info + .find, .words b + .find { margin-top: 4px; }
 .warn .info { color: #ffb3b8; font-weight: 700; }
 .block.warn { outline: 2px solid #f08a91; }
 .points { flex: none; min-width: 1.9rem; padding: 3px 7px; border-radius: 1rem; background: var(--mint); color: var(--deep); font-size: .9375rem; font-weight: 700; line-height: 1.3; text-align: center; }
+.block .points { position: absolute; top: 6px; right: 6px; padding-block: 1px; }
+.block:has(.points) .time { padding-right: 34px; }
+.block.short .points { top: 50%; transform: translateY(-50%); }
 .ptop { background: var(--candle); }
 .plow { background: #d5e0da; }
+.block.tight .thumb { display: none; }
 .block.short { align-items: center; padding: 0 8px; }
 .block.short .words { flex-flow: row; gap: 8px; align-items: baseline; }
 .block.short .words b { order: -1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1rem; }
 .block.short .time { flex: none; }
-.block.short .info { display: none; }
+.block.short .info, .block.short .find { display: none; }
 .gap { position: absolute; top: calc(var(--at) * var(--k)); left: calc(var(--ruler) + 32px); display: grid; align-items: center; height: calc(var(--h) * var(--k)); color: var(--moss); font-size: .8125rem; line-height: 1; }
 
 /* Tah */
@@ -89,6 +95,15 @@ dialog::backdrop { background: rgb(5 20 15 / .65); }
 .card dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 14px; margin: 0; line-height: 1.35; }
 .card dt { font-weight: 700; } .card dd { margin: 0; }
 .v2 { color: var(--candle); } .v1 { color: var(--mint); } .v-1 { color: #f5a5ab; }
+.where { padding: 12px 14px; border-radius: 12px; background: var(--deep); }
+.where h3 { margin: 0 0 8px; font: 700 1.1rem/1.2 "Bellota", "Trebuchet MS", sans-serif; }
+.where dl { align-items: baseline; }
+.links a { line-height: 1.2; }
+.where ul { margin: 0; padding: 0; list-style: none; }
+.where li + li { margin-top: 4px; }
+.where dt { color: var(--moss); }
+.links { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.links a { display: inline-block; padding: 4px 0; color: var(--candle); font-weight: 700; }
 .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; }
 .fields label { display: grid; gap: 4px; min-width: 0; color: var(--moss); }
 .fields .wide { grid-column: 1 / -1; }
@@ -98,7 +113,7 @@ dialog::backdrop { background: rgb(5 20 15 / .65); }
 dialog:focus { outline: 0; }
 
 @media (min-width: 1000px) {
-  .planner { --k: .08125rem; padding-bottom: 24px; }
+  .planner { --k: .095rem; padding-bottom: 24px; }
   .desk { display: grid; grid-template-columns: minmax(0, 1fr) 21rem; align-items: start; max-width: 84rem; margin: 0 auto; }
   .days { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; }
   .note { display: flex; align-items: center; grid-column: 1 / -1; }

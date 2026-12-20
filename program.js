@@ -96,10 +96,23 @@
     const unsent = store.get(PENDING);
     if (unsent) { blocks = unsent.blocks; rev = unsent.rev; sent = unsent.sent || null; dirty = true; }
     recall();
+    correct();
     build();
     render();
     if (dirty) save();
   }
+
+  /* Když se u filmu zpřesní délka, zkrátí se i v uloženém programu. */
+  const exactLength = (list) => list.map((b) => (b.film && b.min > filmOf(b).min ? { ...b, min: filmOf(b).min } : b));
+  function correct() {
+    const wrong = blocks.filter((b) => b.film && b.min > filmOf(b).min);
+    if (!wrong.length) return;
+    blocks = exactLength(blocks);
+    dirty = true;
+    remember();
+    corrected = `Opravila se délka: ${wrong.map((b) => `${title(b)} ${filmOf(b).min} min`).join(", ")}.`;
+  }
+  let corrected = "";
 
   function take(program) {
     published = Boolean(program);
@@ -136,7 +149,7 @@
   const back = () => travel(undo, redo);
   const forward = () => travel(redo, undo);
   function apply(next, message) {
-    blocks = next;
+    blocks = exactLength(next);
     dirty = true;
     remember();
     store.set(PENDING, { blocks, rev, sent });
@@ -188,7 +201,8 @@
       if (dirty) { store.set(PENDING, { blocks, rev, sent }); return save(); }
       store.set(PENDING, null);
       renderBar();
-      say("Uloženo, rodina vidí novou verzi.");
+      say(`Uloženo, rodina vidí novou verzi. ${corrected}`.trim(), Boolean(corrected));
+      corrected = "";
     } catch {
       saving = false;
       dirty = true;
@@ -245,6 +259,33 @@
     else parts.note.replaceChildren(el("p", {}, "Blok přetáhni na jiný čas, prstem ho nejdřív podrž. Puštěním na střed jiného se prohodí. Klepnutím otevřeš detail."));
   }
 
+  /* Na bloku jen to hlavní, zbytek je v detailu. */
+  function whereShort(b) {
+    const f = S.find(b);
+    if (!f) return null;
+    const lines = [];
+    const today = (m) => m >= 0 && S.day(m) === S.day(b.start);
+    if (f.online.length) lines.push(f.online.map(([name]) => name).join(", "));
+    if (f.back.length) lines.push(`Zpětně ${f.back[0][2]}, ${today(f.back[0][0]) ? S.when(f.back[0][0]).replace(/^.* 12\. /, "dnes ") : S.when(f.back[0][0])}`);
+    if (f.file) lines.push("Stažený soubor");
+    return lines.map((text) => el("span", { class: "find" }, text));
+  }
+
+  function whereFull(b, start) {
+    const f = S.find(b, start);
+    if (!f) return null;
+    const air = ([from, to, channel]) => el("li", {}, el("b", {}, channel), `, ${S.when(from)}, konec ${S.clock(((to % 1440) + 1440) % 1440)}`);
+    const part = (label, ...content) => [el("dt", {}, label), el("dd", {}, ...content)];
+    return el("section", { class: "where" },
+      el("h3", {}, "Kde to najdeš"),
+      el("dl", {},
+        f.live ? part("Živě", el("ul", {}, air(f.live))) : null,
+        f.online.length ? part("Online", el("span", { class: "links" }, f.online.map(([name, url]) => el("a", { href: url, target: "_blank", rel: "noopener noreferrer" }, name)))) : null,
+        f.back.length ? part("Zpětně v TV", el("ul", {}, f.back.map(air))) : null,
+        f.file ? part("Soubor", "Počítá se se staženým, ověř si, že ho máte.") : null,
+        f.later.length ? part("Až potom", el("ul", {}, f.later.map(air))) : null));
+  }
+
   function fill(node, b, loose) {
     const f = filmOf(b);
     const info = loose ? null : S.note(b);
@@ -256,7 +297,8 @@
       el("span", { class: "words" },
         el("span", { class: "time" }, loose ? `${b.min} min` : `${S.clock(b.start)} až ${S.clock(S.end(b))}`),
         el("b", {}, title(b)),
-        info ? el("span", { class: "info" }, info.text) : null),
+        info ? el("span", { class: "info" }, info.text) : null,
+        loose ? null : whereShort(b)),
       f ? badge(f.id) : null,
     ].filter(Boolean));
   }
@@ -276,6 +318,9 @@
       const d = S.day(b.start);
       node.style.setProperty("--at", b.start - S.DAYS[d].from);
       if (node.parentNode !== parts.tracks[d]) parts.tracks[d].append(node);
+      // Když se text nevejde, ustoupí mu plakát.
+      const words = node.querySelector(".words");
+      node.classList.toggle("tight", words.scrollHeight > words.clientHeight + 1);
     }
     app.querySelectorAll(".gap").forEach((n) => n.remove());
     for (const d of [0, 1]) {
@@ -325,8 +370,8 @@
         f ? poster(f) : null,
         el("div", {},
           el("h2", {}, f ? f.title : inside ? b.title : "Nový blok"),
-          f ? el("p", {}, `${f.year}, ${f.approx ? "asi " : ""}${f.min} minut, ${bodu(points(f.id))}`) : null,
-          f ? el("p", {}, f.where) : null)),
+          f ? el("p", {}, `${f.year}, ${f.min} minut, ${bodu(points(f.id))}`) : null)),
+      whereFull(b, inside ? b.start : gap ?? 1200),
       f ? el("dl", {}, [[2, "Chci"], [1, "Klidně"], [0, "Je mi to jedno"], [-1, "Radši ne"]].filter(([v]) => who(f.id, v).length).map(([v, label]) => [el("dt", { class: "v" + v }, label), el("dd", {}, who(f.id, v).join(", "))])) : null,
       still ? null : el("div", { class: "fields" },
         name ? el("label", { class: "wide" }, "Název", name) : null,

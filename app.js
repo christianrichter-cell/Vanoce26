@@ -271,7 +271,7 @@
     const card = el("section", { class: "film" },
       poster(f, true),
       el("h1", {}, f.title),
-      el("p", { class: "meta" }, `${f.year}, ${f.approx ? "asi " : ""}${f.min} minut`),
+      el("p", { class: "meta" }, `${f.year}, ${f.min} minut`),
       el("p", { class: "text" }, f.text));
     const panel = el("div", { class: "vote" },
       el("div", { class: "choices" }, ...VOTES.map(option)),

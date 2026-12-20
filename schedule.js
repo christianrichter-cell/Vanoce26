@@ -2,6 +2,7 @@
 /* Pravidla časové osy. Čas je v minutách od půlnoci na 24. prosince, takže 25. 12. v 9:00 je 1980. */
 const SCHEDULE = (() => {
   const films = typeof FILMS !== "undefined" ? FILMS : require("./films.js").FILMS;
+  const places = typeof PLACES !== "undefined" ? PLACES : require("./kde.js").PLACES;
   const STEP = 5;
   const PAUSE = 10;
   const DAYS = [
@@ -72,24 +73,35 @@ const SCHEDULE = (() => {
     return null;
   }
 
-  /* Vysílání na Štědrý den a jestli film jde pustit i jinak, obojí podle pole where ve films.js. */
-  function airing(id) {
-    const { where } = films[id - 1];
-    const live = [...where.matchAll(/(ČT1|Nova Cinema|Nova|Prima|CS Film|Televize Seznam) ve? (\d+):(\d\d)/g)]
-      .map(([, channel, h, m]) => ({ channel, start: h * 60 + Number(m) }));
-    return { live, only: live.length > 0 && !/Netflix|HBO|Oneplay|stažený|zpětně/i.test(where) };
+  const WEEK = 7 * 1440;
+  const DAY_NAMES = ["po", "út", "st", "čt", "pá", "so", "ne"];
+  /* „st 23. 12. ve 20:10“ */
+  function when(m) {
+    const d = 24 + Math.floor(m / 1440);
+    const time = clock(((m % 1440) + 1440) % 1440);
+    return `${DAY_NAMES[d % 7]} ${d}. 12. ${/^(2\d|1[234]|[234]):/.test(time) ? "ve" : "v"} ${time}`;
+  }
+
+  /* Kde blok pustit, když začne ve start: živě, zpětně ze sedmi dnů, online, a co se vysílá až potom. */
+  function find(block, start = block.start) {
+    const place = places[block.film || block.key];
+    if (!place) return null;
+    const live = place.tv.find(([from]) => Math.abs(from - start) <= STEP) || null;
+    const back = place.tv.filter((a) => a !== live && a[0] < start && a[0] >= start - WEEK).reverse();
+    const later = place.tv.filter((a) => a !== live && a[0] > start);
+    const online = place.from && start < place.from ? [] : place.online;
+    return { live, back, later, online, file: Boolean(place.file) };
   }
 
   function note(block) {
-    if (block.key === "potter" && block.start < 1980) return { warn: true, text: "Díly vyjdou až 25. 12. v 9:00" };
-    if (!block.film) return null;
-    const { live, only } = airing(block.film);
-    const now = live.find((a) => Math.abs(a.start - block.start) <= STEP);
-    if (now) return { warn: false, text: `Živě ${now.channel} ${clock(now.start)}` };
-    if (only && block.start < live[0].start) return { warn: true, text: `Do ${clock(live[0].start)} není kde pustit` };
-    return null;
+    const f = find(block);
+    if (!f) return null;
+    if (f.live) return { warn: false, text: `Živě ${f.live[2]} ${clock(((f.live[0] % 1440) + 1440) % 1440)}` };
+    if (f.online.length || f.back.length || f.file) return null;
+    const first = f.later[0]?.[0] ?? places[block.key]?.from;
+    return { warn: true, text: first ? `Do ${day(first) === day(block.start) ? clock(first % 1440) : when(first).replace(/ ve? /, " ")} není kde pustit` : "Není kde pustit" };
   }
 
-  return { STEP, PAUSE, DAYS, PROPOSAL, film, end, day, snap, clock, sorted, drop, swap, replace, firstGap, airing, note };
+  return { STEP, PAUSE, DAYS, PROPOSAL, film, end, day, snap, clock, sorted, drop, swap, replace, firstGap, when, find, note };
 })();
 if (typeof module !== "undefined") module.exports = SCHEDULE;
