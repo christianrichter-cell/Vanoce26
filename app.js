@@ -224,7 +224,7 @@
       el("div", { class: "tree" }, ...CONFIG.PEOPLE.map((name) =>
         el("button", { class: "bauble", type: "button", onclick: () => enter(name) },
           el("span", { class: "string" }), el("span", { class: "cap" }), el("span", { class: "ball" }, name)))),
-      el("a", { class: "plan", href: "vysledky" }, "Vánoční program"),
+      el("a", { class: "plan", href: "vysledky" }, "Kino u stromečku"),
       snow()));
   }
 
@@ -258,7 +258,7 @@
   function bar(right) {
     return el("div", { class: "bar" },
       el("button", { class: "link", type: "button", "aria-label": `Hlasuje ${person}. Změnit jméno.`, onclick: names }, el("b", {}, person), " ", el("u", {}, "změnit")),
-      right);
+      el("span", { class: "bar-end" }, el("a", { class: "link cinema", href: "vysledky" }, "Kino u stromečku"), right));
   }
 
   function film() {

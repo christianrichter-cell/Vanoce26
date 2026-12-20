@@ -72,7 +72,7 @@
       input,
       message ? el("p", { class: "error", role: "alert" }, message) : null,
       el("button", { class: "pill main", type: "submit" }, "Otevřít"),
-      el("a", { href: "vysledky" }, "Ukázat rodinný program"));
+      el("a", { href: "vysledky" }, "Kino u stromečku"));
     form.onsubmit = (event) => { event.preventDefault(); password = input.value; open(); };
     app.replaceChildren(form);
     input.focus();
@@ -254,7 +254,7 @@
       el("div", { class: "tools" },
         button(undo.length ? `Zpět (${undo.length})` : "Zpět", back, "link", { disabled: !undo.length || view !== "ours", "aria-label": `Vrátit zpět, kroků: ${undo.length}` }),
         button(redo.length ? `Znovu (${redo.length})` : "Znovu", forward, "link", { disabled: !redo.length || view !== "ours", "aria-label": `Provést znovu, kroků: ${redo.length}` }),
-        el("a", { class: "link", href: "vysledky", target: "_blank", rel: "noopener" }, "Rodinný program")));
+        el("a", { class: "link", href: "vysledky", target: "_blank", rel: "noopener" }, "Kino u stromečku")));
     const start = () => { view = "ours"; change(S.PROPOSAL); };
     if (view === "draft") parts.note.replaceChildren(el("p", {}, "Návrh slouží jen k porovnání. Upravuje se Náš program."), same(blocks, S.PROPOSAL) && published ? "" : button("Začít znovu z návrhu", start));
     else if (!published) parts.note.replaceChildren(el("p", {}, "Rodina zatím nic nevidí. Program se jí ukáže s první úpravou."), button("Ukázat hned", () => apply(blocks)));

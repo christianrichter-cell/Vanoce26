@@ -91,7 +91,7 @@ const overflow = () => {
         assert.equal((pdf.toString("latin1").match(/\/Type\s*\/Page\b/g) || []).length, 1, "tisk má víc stran");
       }
     }
-    const home = await ctx.newPage(); await home.goto(url(s, "")); await home.getByRole("link", { name: "Vánoční program" }).click(); await home.locator(".sheet").waitFor();
+    const home = await ctx.newPage(); await home.goto(url(s, "")); await home.getByRole("link", { name: "Kino u stromečku" }).click(); await home.locator(".sheet").waitFor();
     await ctx.close();
     return `${tag}: nic nepřetéká, A4 sedí`;
   };

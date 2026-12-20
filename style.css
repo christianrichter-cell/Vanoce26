@@ -68,6 +68,9 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .voting { padding-bottom: 0; }
 .loading > p { margin-top: 30vh; color: var(--moss); text-align: center; }
 .bar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px; }
+.bar-end { display: flex; gap: 0 16px; }
+@media (max-width: 359px) { .bar, .bar-end { column-gap: 12px; } .bar u { display: none; } }
+.cinema { display: inline-flex; align-items: center; color: var(--candle); font-weight: 700; text-decoration: none; }
 .link { min-height: 44px; font-weight: 700; color: var(--moss); text-align: left; }
 .link:hover { color: var(--snow); }
 .link b { color: var(--snow); }

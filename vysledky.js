@@ -46,7 +46,7 @@
     const days = S.DAYS.map((d, i) => ({ d, list: S.sorted(blocks).filter((b) => S.day(b.start) === i) })).filter((x) => x.list.length);
     const body = el("div", { class: "body" }, ...days.map(({ d, list }) => el("section", {},
       el("h2", {}, d.name, " ", el("small", {}, d.date)), el("ol", {}, ...list.map(row)))));
-    const sheet = el("article", { class: "sheet" }, wire(), el("h1", {}, "Vánoční program"), body);
+    const sheet = el("article", { class: "sheet" }, wire(), el("h1", {}, "Kino u stromečku"), body);
     app.replaceChildren(
       el("nav", { class: "above" }, el("a", { class: "link", href: "./" }, "Zpět na jména"), el("button", { class: "link", type: "button", onclick: () => window.print() }, "Vytisknout")),
       sheet,
