@@ -1,6 +1,6 @@
 // Spustí apps-script/Code.gs mimo Google nad tabulkou v paměti.
 const fs = require("fs"), path = require("path"), vm = require("vm");
-module.exports = function load() {
+module.exports = function load(password = "tajneheslo") {
   const sheets = {};
   const make = () => {
     const cells = [];
@@ -19,8 +19,9 @@ module.exports = function load() {
     console, Date, JSON,
     SpreadsheetApp: { getActiveSpreadsheet: () => ({ getSheetByName: (n) => sheets[n] || null, insertSheet: (n) => (sheets[n] = make()) }), flush() {} },
     LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
+    Utilities: { sleep() {} },
     ContentService: { MimeType: { JSON: "json" }, createTextOutput: (t) => ({ text: t, setMimeType() { return this; } }) },
   });
-  vm.runInContext(fs.readFileSync(path.join(__dirname, "../apps-script/Code.gs"), "utf8") + "\nthis.api={save_,setup,doGet,doPost,FILMS,PEOPLE,DEADLINE};", context);
+  vm.runInContext(fs.readFileSync(path.join(__dirname, "../apps-script/Code.gs"), "utf8").replace('const PASSWORD = "";', `const PASSWORD = ${JSON.stringify(password)};`) + "\nthis.api={save_,setup,doGet,doPost,FILMS,PEOPLE,DEADLINE};", context);
   return { ...context.api, sheets };
 };

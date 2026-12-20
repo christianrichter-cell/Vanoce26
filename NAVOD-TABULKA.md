@@ -12,8 +12,18 @@ Jednorázové nastavení. Dělej ho pod účtem Google, kde chceš mít výsledk
    - Kdo má přístup: **Kdokoli**
 7. Zkopíruj adresu, která končí na `/exec`, a pošli ji Claudovi. Patří do `config.js`.
 
-„Kdokoli“ znamená, že přes adresu může kdokoliv hlas poslat. Přečíst přes ni hlasy nejde.
+„Kdokoli“ znamená, že přes adresu může kdokoliv hlas poslat. Přečíst přes ni jde jen hlasy jednoho vybraného jména a hotový program. Hlasy všech a úpravy programu jsou na heslo.
 
 ## Kde jsou výsledky
 - **Pořadí:** filmy seřazené podle bodů (Chci 2, Klidně 1, Je mi to jedno 0, Radši ne −1) a kdo jak hlasoval.
 - **Kdo hlasoval:** kolik filmů má kdo hotových a kdy hlasoval naposledy.
+
+## Výměna skriptu za novou verzi (kvůli programu)
+1. V tabulce otevři **Rozšíření → Apps Script**, smaž celý obsah a vlož [novou verzi](https://raw.githubusercontent.com/christianrichter-cell/Vanoce26/main/apps-script/Code.gs).
+2. Najdi řádek `const PASSWORD = "";` a mezi uvozovky napiš svoje heslo, aspoň 6 znaků. Heslo zůstane jen tady. Ulož.
+3. **Implementovat → Spravovat implementace**, tužka, verze **Nová verze**, **Implementovat**. Adresa zůstane stejná.
+
+- Skládání programu: [vanoce.svatba-chk.cz/program](https://vanoce.svatba-chk.cz/program)
+- Pro rodinu: [vanoce.svatba-chk.cz/vysledky](https://vanoce.svatba-chk.cz/vysledky)
+
+Uložený program je i v tabulce na listu **Program**. Upravuj ho ale na stránce, změny v listu se zpátky nenačtou.

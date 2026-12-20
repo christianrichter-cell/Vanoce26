@@ -224,6 +224,7 @@
       el("div", { class: "tree" }, ...CONFIG.PEOPLE.map((name) =>
         el("button", { class: "bauble", type: "button", onclick: () => enter(name) },
           el("span", { class: "string" }), el("span", { class: "cap" }), el("span", { class: "ball" }, name)))),
+      el("a", { class: "plan", href: "vysledky" }, "Vánoční program"),
       snow()));
   }
 

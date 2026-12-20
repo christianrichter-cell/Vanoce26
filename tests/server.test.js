@@ -65,3 +65,50 @@ test("čtení přes web bez jména neprozradí žádné hlasy", () => {
   assert.equal(g.doGet({}).text, '{"ok":true}');
   assert.equal(g.doPost({ postData: { contents: JSON.stringify({ name: "Chris", votes: {} }) } }).text, '{"ok":true}');
 });
+const asker = (g) => (m) => JSON.parse(g.doPost({ postData: { contents: JSON.stringify(m) } }).text);
+const blocks = [{ key: "f21", film: 21, min: 116, start: 1435 }, { key: "x1", title: "Večeře", min: 60, start: 1060 }];
+const password = "tajneheslo";
+test("program uloží jen správné heslo a číst ho může každý", () => {
+  const g = load(), ask = asker(g);
+  assert.deepEqual(ask({ program: true }), { ok: true, program: null });
+  assert.equal(ask({ saveProgram: { blocks }, rev: 0 }).error, "password");
+  assert.equal(ask({ saveProgram: { blocks }, rev: 0, password: "jineheslo" }).error, "password");
+  assert.deepEqual(ask({ program: true }).program, null);
+  assert.deepEqual(ask({ saveProgram: { blocks }, rev: 0, password }), { ok: true, rev: 1 });
+  assert.deepEqual(ask({ program: true }), { ok: true, program: { rev: 1, blocks: [blocks[1], blocks[0]] } });
+  assert.deepEqual(g.sheets["Program"].cells[1], ["24. prosince", "17:40", "18:40", "Večeře"]);
+  assert.deepEqual(g.sheets["Program"].cells[2], ["24. prosince", "23:55", "1:51", "Pelíšky"]);
+});
+test("bez hesla ve skriptu je úprava vypnutá", () => {
+  for (const weak of ["", "abc"]) {
+    const ask = asker(load(weak));
+    assert.equal(ask({ editor: true, password: weak }).error, "locked");
+    assert.equal(ask({ saveProgram: { blocks }, rev: 0, password: weak }).error, "locked");
+  }
+  assert.match(require("fs").readFileSync(__dirname + "/../apps-script/Code.gs", "utf8"), /^const PASSWORD = "";$/m);
+});
+test("hlasy všech vidí jen editor s heslem", () => {
+  const g = load(), ask = asker(g);
+  g.save_({ name: "Chris", votes: { 1: 2, 2: 0 } }, now);
+  assert.equal(ask({ editor: true }).votes, undefined);
+  const r = ask({ editor: true, password });
+  assert.deepEqual(r.votes["Chris"], { 1: 2, 2: 0 });
+  assert.deepEqual(r.votes["Barča"], {});
+  assert.ok(!JSON.stringify(ask({ program: true })).includes("Chris"));
+});
+test("starší verze nepřepíše novější", () => {
+  const ask = asker(load());
+  ask({ saveProgram: { blocks }, rev: 0, password });
+  const r = ask({ saveProgram: { blocks: [] }, rev: 0, password });
+  assert.equal(r.error, "conflict");
+  assert.equal(r.program.blocks.length, 2);
+  assert.equal(ask({ saveProgram: { blocks: [blocks[0]] }, rev: 1, password }).rev, 2);
+  assert.equal(ask({ program: true }).program.blocks.length, 1);
+});
+test("program odmítne nesmysly a vzorec změní na text", () => {
+  const g = load(), ask = asker(g);
+  for (const bad of [null, "x", [{ key: "a", film: 99, min: 10, start: 5 }], [{ key: "a", title: " ", min: 10, start: 5 }], [{ key: "a", title: "x", min: 1e9, start: 5 }], [{ key: "<b>", title: "x", min: 10, start: 5 }], Array(61).fill(blocks[0])])
+    assert.equal(ask({ saveProgram: { blocks: bad }, rev: 0, password }).error, "bad request");
+  ask({ saveProgram: { blocks: [{ key: "a", title: "=HYPERLINK(1)", min: 10, start: 600 }] }, rev: 0, password });
+  assert.equal(g.sheets["Program"].cells[1][3], "HYPERLINK(1)");
+});

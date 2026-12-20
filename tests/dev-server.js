@@ -2,11 +2,11 @@
 const http = require("http"), fs = require("fs"), path = require("path");
 const root = path.join(__dirname, "..");
 const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css" };
-const pages = new Set(["/index.html", "/style.css", "/app.js", "/films.js", "/config.js"]);
+const pages = new Set(["/index.html", "/style.css", "/app.js", "/films.js", "/config.js", "/schedule.js", "/program.html", "/program.css", "/program.js", "/vysledky.html", "/vysledky.css", "/vysledky.js"]);
 module.exports = function create() {
 const google = require("./fake-google.js")();
 const server = http.createServer((req, res) => {
-  const url = req.url.split("?")[0].replace(/^\/$/, "/index.html");
+  const url = req.url.split("?")[0].replace(/^\/$/, "/index.html").replace(/^\/(program|vysledky)$/, "/$1.html");
   if (url === "/exec") {
     let body = "";
     req.on("data", (d) => (body += d)).on("end", () => {
