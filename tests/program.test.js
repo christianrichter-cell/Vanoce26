@@ -196,7 +196,7 @@ const overflow = () => {
   const where = async () => {
     const s = await site(), ctx = await context(390, 750);
     // Starší uložený program s délkou i s reklamami se po otevření opraví.
-    s.ask({ saveProgram: { blocks: [{ key: "f23", film: 23, min: 125, start: 780 }, S.film(21, 1435), S.film(8, 600)] }, rev: 0, password: PASS });
+    s.ask({ saveProgram: { blocks: [{ key: "f23", film: 23, min: 125, start: 780 }, S.film(21, 1435), S.film(8, 600), { key: "potter", title: "Harry Potter, nový seriál: díly 1 a 2", min: 130, start: 1980 }] }, rev: 0, password: PASS });
     const page = await ctx.newPage(); await page.goto(url(s, "program"));
     await page.getByLabel("Heslo").fill(PASS); await page.getByRole("button", { name: "Otevřít" }).click();
     await page.getByText("se opravila délka").waitFor();
@@ -220,6 +220,13 @@ const overflow = () => {
     const family = await ctx.newPage(); await family.goto(url(s, "vysledky")); await family.locator(".sheet li img").first().waitFor();
     assert.ok((await family.locator(".sheet").innerText()).includes("Pretty Woman"));
     assert.equal(await family.locator(".sheet li:has-text('Pretty Woman') img").count(), 1);
+    // Seriál má plakát od HBO v programu i na rodinné stránce.
+    await family.locator(".sheet li:has-text('Harry Potter') img").waitFor();
+    assert.match(await family.locator(".sheet li:has-text('Harry Potter') img").getAttribute("src"), /image\.tmdb\.org.*AcVckVxfN169mGOgQGYe983KT1C/);
+    await page.locator("[data-key=potter] img").waitFor();
+    assert.ok(await page.locator("[data-key=potter] img").evaluate((i) => i.naturalWidth > 100));
+    await page.locator("[data-key=potter]").scrollIntoViewIfNeeded();
+    await page.locator("[data-key=potter]").screenshot({ path: `${out}/program-potter.png` });
     await ctx.close();
     return "kde film najít, oprava délky, film přidaný po hlasování: v pořádku";
   };

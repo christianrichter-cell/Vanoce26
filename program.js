@@ -51,6 +51,8 @@
   /* Filmy a body */
   const filmOf = (b) => (b.film ? FILMS[b.film - 1] : null);
   const title = (b) => filmOf(b)?.title || b.title;
+  /* Plakát filmu, nebo bloku, který ho má (seriál). */
+  const art = (b) => filmOf(b) || (BLOCK_POSTERS[b.key] ? { poster: BLOCK_POSTERS[b.key] } : null);
   const points = (id) => CONFIG.PEOPLE.reduce((sum, name) => sum + (votes[name]?.[id] ?? 0), 0);
   const who = (id, value) => CONFIG.PEOPLE.filter((name) => votes[name]?.[id] === value);
   const posterUrl = (f) => (f.poster.startsWith("https:") ? f.poster : `https://images.justwatch.com/poster/${f.poster}/s166/plakat.webp`);
@@ -295,7 +297,7 @@
     node.style.setProperty("--h", b.min);
     node.setAttribute("aria-label", `${title(b)}, ${S.clock(b.start)} až ${S.clock(S.end(b))}`);
     node.replaceChildren(...[
-      f ? poster(f) : null,
+      art(b) ? poster(art(b)) : null,
       el("span", { class: "words" },
         el("span", { class: "time" }, loose ? `${b.min} min` : `${S.clock(b.start)} až ${S.clock(S.end(b))}`),
         el("b", {}, title(b)),
@@ -369,7 +371,7 @@
     const length = f ? null : el("input", { type: "number", id: "d-min", min: 5, max: 600, step: 5, inputmode: "numeric", required: true, value: b.min });
     const form = el("form", { class: "card" },
       el("div", { class: "cardhead" },
-        f ? poster(f) : null,
+        art(b) ? poster(art(b)) : null,
         el("div", {},
           el("h2", {}, f ? f.title : inside ? b.title : "Nový blok"),
           f ? el("p", {}, `${f.year}, ${f.min} minut${inside && b.min !== f.min ? `, živě v televizi ${b.min}` : ""}, ${bodu(points(f.id))}`) : null)),

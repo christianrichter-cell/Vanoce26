@@ -39,6 +39,8 @@ const FILMS = [
   { id: 35, title: "Pretty Woman", year: 1990, min: 119, text: "Julia Roberts, Richard Gere a nákupy na Rodeo Drive, na které se nezapomíná.", poster: "297630449", extra: true },
 ];
 
+// Plakáty k blokům, které nejsou film. Seriál: oficiální plakát HBO „New series Dec 25“ z TMDB.
+const BLOCK_POSTERS = { potter: "https://image.tmdb.org/t/p/w342/AcVckVxfN169mGOgQGYe983KT1C.jpg" };
 const VOTE_FILMS = FILMS.filter((f) => !f.extra);
 
-if (typeof module !== "undefined") module.exports = { FILMS, VOTE_FILMS };
+if (typeof module !== "undefined") module.exports = { FILMS, VOTE_FILMS, BLOCK_POSTERS };

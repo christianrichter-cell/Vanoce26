@@ -37,7 +37,7 @@
     const f = b.film ? FILMS[b.film - 1] : null;
     return el("li", { class: f ? "" : "other" },
       el("time", {}, S.clock(b.start)),
-      f ? poster(f) : el("span", { class: "pic none" }),
+      f || BLOCK_POSTERS[b.key] ? poster(f || { poster: BLOCK_POSTERS[b.key] }) : el("span", { class: "pic none" }),
       el("span", { class: "what" }, el("b", {}, f ? f.title : b.title), el("span", {}, `do ${S.clock(S.end(b))}`)));
   }
 
