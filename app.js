@@ -21,7 +21,7 @@
   const closed = () => Date.now() >= Date.parse(CONFIG.DEADLINE);
   // 0 je taky hlas, proto se ptáme, jestli hlas existuje, ne jakou má hodnotu.
   const voted = (f) => votes[f.id] !== undefined;
-  const left = () => FILMS.filter((f) => !voted(f)).length;
+  const left = () => VOTE_FILMS.filter((f) => !voted(f)).length;
   const plural = (n) => (n === 1 ? "film" : n >= 2 && n <= 4 ? "filmy" : "filmů");
 
   function el(tag, props = {}, ...children) {
@@ -114,7 +114,7 @@
     if (revision !== from) { setTimeout(sync, 1500); return true; }
     syncedAt = performance.now();
     const fresh = { ...result.votes, ...unsent(name) };
-    if (FILMS.every((f) => fresh[f.id] === votes[f.id])) return true;
+    if (VOTE_FILMS.every((f) => fresh[f.id] === votes[f.id])) return true;
     votes = fresh;
     store.set("v26-votes-" + name, votes);
     refresh();
@@ -145,10 +145,10 @@
   /* Vánoční řetěz: ukazuje postup a dá se po něm jezdit prstem. */
   const WIRE = (x) => 5 + 13 * Math.abs(Math.sin((x / 340) * Math.PI * 2));
   function drawLights(box, current) {
-    const step = 340 / FILMS.length;
+    const step = 340 / VOTE_FILMS.length;
     let wire = "";
     for (let x = 0; x <= 340; x += 5) wire += `${x ? "L" : "M"}${x} ${WIRE(x).toFixed(1)}`;
-    const bulbs = FILMS.map((film, i) => {
+    const bulbs = VOTE_FILMS.map((film, i) => {
       const x = step * (i + 0.5);
       const at = `cx="${x.toFixed(1)}" cy="${(WIRE(x) + 5).toFixed(1)}"`;
       const vote = votes[film.id];
@@ -157,11 +157,11 @@
     box.querySelector("svg").innerHTML = `<path class="wire" d="${wire}"/>${bulbs}`;
     const at = Math.max(current, 0);
     box.setAttribute("aria-valuenow", at + 1);
-    box.setAttribute("aria-valuetext", `${FILMS[at].title}, hotovo ${FILMS.length - left()} z ${FILMS.length}`);
+    box.setAttribute("aria-valuetext", `${VOTE_FILMS[at].title}, hotovo ${VOTE_FILMS.length - left()} z ${VOTE_FILMS.length}`);
   }
 
   function lights(current) {
-    const box = el("div", { class: "lights", role: "slider", tabindex: "0", "aria-label": "Listovat filmy", "aria-valuemin": 1, "aria-valuemax": FILMS.length });
+    const box = el("div", { class: "lights", role: "slider", tabindex: "0", "aria-label": "Listovat filmy", "aria-valuemin": 1, "aria-valuemax": VOTE_FILMS.length });
     box.innerHTML = '<svg viewBox="0 0 340 32" aria-hidden="true"></svg><span class="tip"></span>';
     drawLights(box, current);
     const tip = box.querySelector(".tip");
@@ -169,15 +169,15 @@
     let at = current;
     let dragging = false;
     const go = (i) => {
-      i = Math.min(FILMS.length - 1, Math.max(0, i));
+      i = Math.min(VOTE_FILMS.length - 1, Math.max(0, i));
       if (i === at) return;
       at = i;
-      if (inFilm()) { index = i; film(); } else { drawLights(box, i); tip.textContent = FILMS[i].title; }
+      if (inFilm()) { index = i; film(); } else { drawLights(box, i); tip.textContent = VOTE_FILMS[i].title; }
     };
     const open = () => { index = at; fromOverview = true; film(); };
     const under = (event) => {
       const r = box.getBoundingClientRect();
-      return Math.floor(((event.clientX - r.left) / r.width) * FILMS.length);
+      return Math.floor(((event.clientX - r.left) / r.width) * VOTE_FILMS.length);
     };
     box.addEventListener("pointerdown", (event) => {
       if (event.button) return;
@@ -250,7 +250,7 @@
 
   function start() {
     if (closed() || left() === 0) return overview();
-    index = FILMS.findIndex((f) => !voted(f));
+    index = VOTE_FILMS.findIndex((f) => !voted(f));
     fromOverview = false;
     film();
   }
@@ -264,7 +264,7 @@
   function film() {
     clearTimeout(advance);
     busy = false;
-    const f = FILMS[index];
+    const f = VOTE_FILMS[index];
     const vote = votes[f.id];
     const off = closed();
     const option = ([value, label]) => el("button", { class: `choice c${value}`, type: "button", "aria-pressed": String(vote === value), disabled: off, onclick: () => choose(f, value) }, label);
@@ -302,7 +302,7 @@
   function preload() {
     if (preloaded) return;
     preloaded = true;
-    setTimeout(() => FILMS.forEach((f) => {
+    setTimeout(() => VOTE_FILMS.forEach((f) => {
       const image = new Image();
       image.referrerPolicy = "no-referrer";
       image.src = posterUrl(f);
@@ -310,7 +310,7 @@
   }
 
   function move(by) {
-    index = (index + by + FILMS.length) % FILMS.length;
+    index = (index + by + VOTE_FILMS.length) % VOTE_FILMS.length;
     film();
   }
 
@@ -332,7 +332,7 @@
     drawLights(app.querySelector(".lights"), index);
     advance = setTimeout(() => {
       if (fromOverview || left() === 0) return overview();
-      do { index = (index + 1) % FILMS.length; } while (voted(FILMS[index]));
+      do { index = (index + 1) % VOTE_FILMS.length; } while (voted(VOTE_FILMS[index]));
       film();
     }, 380);
   }
@@ -348,20 +348,20 @@
     const off = closed();
     const place = window.scrollY;
     const group = (value, label) => {
-      const films = FILMS.filter((f) => votes[f.id] === value);
+      const films = VOTE_FILMS.filter((f) => votes[f.id] === value);
       if (value === undefined && !films.length) return null;
       return el("section", { class: `group g${value ?? "none"}`, "data-drop": value ?? null },
         el("h2", {}, label, el("span", { class: "count" }, String(films.length))),
         films.length
           ? el("ul", { class: "grid" }, ...films.map((f) => el("li", {},
-              el("button", { type: "button", "data-film": f.id, onclick: () => { index = FILMS.indexOf(f); fromOverview = true; film(); } },
+              el("button", { type: "button", "data-film": f.id, onclick: () => { index = VOTE_FILMS.indexOf(f); fromOverview = true; film(); } },
                 poster(f), el("span", { class: "title" }, f.title)))))
           : el("p", { class: "empty" }, off ? "Žádný film" : "Zatím nic, můžeš sem přetáhnout plakát."));
     };
     show(el("main", { class: "screen overview" },
       bar(null),
       lights(-1),
-      el("h1", {}, off ? "Hlasování skončilo" : n ? (n === FILMS.length ? "Všechny filmy" : `Zbývá ${n} ${plural(n)}`) : "Hotovo, díky!"),
+      el("h1", {}, off ? "Hlasování skončilo" : n ? (n === VOTE_FILMS.length ? "Všechny filmy" : `Zbývá ${n} ${plural(n)}`) : "Hotovo, díky!"),
       el("p", {}, off ? "Tady jsou tvoje hlasy. Program na Štědrý den sestaví Káťa."
         : "Hlas změníš klepnutím na plakát. Nebo plakát podrž a přetáhni do jiné skupiny."),
       off || n ? null : el("p", {}, "Měnit jde do 23. prosince do 12:00. Program na Štědrý den sestaví Káťa."),

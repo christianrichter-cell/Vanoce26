@@ -1,6 +1,6 @@
 const test = require("node:test"), assert = require("node:assert");
 const load = require("./fake-google.js");
-const { FILMS } = require("../films.js"), { CONFIG } = require("../config.js");
+const { VOTE_FILMS: FILMS } = require("../films.js"), { CONFIG } = require("../config.js");
 const now = new Date("2026-12-20T12:00:00+01:00");
 const plain = (x) => JSON.parse(JSON.stringify(x));
 

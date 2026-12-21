@@ -35,6 +35,10 @@ const FILMS = [
   { id: 32, title: "Harry Potter a Kámen mudrců", year: 2001, min: 153, text: "První rok v Bradavicích, včetně Vánoc ve Velké síni.", poster: "177293033" },
   { id: 33, title: "Sám doma 2: Ztracen v New Yorku", year: 1992, min: 120, text: "Kevin nastoupí do špatného letadla a v New Yorku potká staré známé zloděje.", poster: "112887259" },
   { id: 34, title: "Smrtonosná past", year: 1988, min: 132, text: "Bruce Willis, vánoční večírek a mrakodrap plný teroristů.", poster: "178728147" },
+  // Přidáno 21. 12. až po hlasování: hlasuje se jen o filmech bez extra, tenhle jde jen do programu.
+  { id: 35, title: "Pretty Woman", year: 1990, min: 119, text: "Julia Roberts, Richard Gere a nákupy na Rodeo Drive, na které se nezapomíná.", poster: "297630449", extra: true },
 ];
 
-if (typeof module !== "undefined") module.exports = { FILMS };
+const VOTE_FILMS = FILMS.filter((f) => !f.extra);
+
+if (typeof module !== "undefined") module.exports = { FILMS, VOTE_FILMS };

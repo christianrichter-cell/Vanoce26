@@ -32,7 +32,7 @@ const overflow = () => {
   const site = async () => {
     const s = create(); await new Promise((r) => s.listen(0, "127.0.0.1", r)); servers.push(s);
     // Smyšlené hlasy, skutečné do repozitáře nepatří.
-    CONFIG.PEOPLE.forEach((name, p) => s.google.save_({ name, votes: Object.fromEntries(FILMS.map((f) => [f.id, [2, 1, 0, -1][(f.id * (p + 2) + p) % 4]])) }, new Date("2026-12-20T12:00:00+01:00")));
+    CONFIG.PEOPLE.forEach((name, p) => s.google.save_({ name, votes: Object.fromEntries(FILMS.filter((f) => !f.extra).map((f) => [f.id, [2, 1, 0, -1][(f.id * (p + 2) + p) % 4]])) }, new Date("2026-12-20T12:00:00+01:00")));
     s.ask = (m) => JSON.parse(s.google.doPost({ postData: { contents: JSON.stringify(m) } }).text);
     s.program = () => s.ask({ program: true }).program;
     return s;
@@ -208,8 +208,20 @@ const overflow = () => {
     for (const t of ["Netflix", "HBO Max", "Oneplay", "Zpětně v TV", "ČT1, čt 24. 12. ve 22:05", "CS Film, út 22. 12. ve 20:00", "Až potom"]) assert.ok(card.includes(t), t + " chybí: " + card);
     assert.equal(await page.getByRole("link", { name: "Oneplay" }).getAttribute("href"), "https://www.oneplay.cz/film/2230-pelisky");
     await page.screenshot({ path: `${out}/program-kde.png` });
+    await page.keyboard.press("Escape");
+    // Pretty Woman přibyl po hlasování: je jen v zásobníku, uloží se a po načtení je zase film i s plakátem.
+    await page.locator("[data-spare='35']").click();
+    assert.match(await page.locator(".where").innerText(), /Prima, st 23\. 12\. ve 20:15/);
+    await page.getByRole("button", { name: "Přidat do programu" }).click();
+    await page.getByText("Uloženo").waitFor();
+    assert.deepEqual(s.program().blocks.find((b) => b.key === "f35"), { key: "f35", title: "Pretty Woman", min: 119, start: s.program().blocks.find((b) => b.key === "f35").start });
+    await page.reload(); await page.locator("[data-key=f35] img").waitFor();
+    assert.match(await page.locator("[data-key=f35]").innerText(), /Pretty Woman\nZpětně Prima, st 23\. 12\. ve 20:15/);
+    const family = await ctx.newPage(); await family.goto(url(s, "vysledky")); await family.locator(".sheet li img").first().waitFor();
+    assert.ok((await family.locator(".sheet").innerText()).includes("Pretty Woman"));
+    assert.equal(await family.locator(".sheet li:has-text('Pretty Woman') img").count(), 1);
     await ctx.close();
-    return "kde film najít, oprava délky: v pořádku";
+    return "kde film najít, oprava délky, film přidaný po hlasování: v pořádku";
   };
 
   const finger = async () => {

@@ -86,6 +86,14 @@ const SCHEDULE = (() => {
     return null;
   }
 
+  /* Skript u tabulky zná jen filmy z hlasování. Film přidaný až potom se mu posílá jako blok s názvem a klíčem f35. */
+  const voted = films.filter((f) => !f.extra).length;
+  const toServer = (blocks) => blocks.map((b) => (b.film > voted ? { key: b.key, title: films[b.film - 1].title, min: b.min, start: b.start } : b));
+  const fromServer = (blocks) => blocks.map((b) => {
+    const id = !b.film && Number(/^f(\d+)$/.exec(b.key)?.[1]);
+    return id > voted && films[id - 1]?.title === b.title ? { key: b.key, film: id, min: b.min, start: b.start } : b;
+  });
+
   const WEEK = 7 * 1440;
   const DAY_NAMES = ["po", "út", "st", "čt", "pá", "so", "ne"];
   /* „st 23. 12. ve 20:10“ */
@@ -115,6 +123,6 @@ const SCHEDULE = (() => {
     return { warn: true, text: first ? `Do ${day(first) === day(block.start) ? clock(first % 1440) : when(first).replace(/ ve? /, " ")} není kde pustit` : "Není kde pustit" };
   }
 
-  return { STEP, PAUSE, DAYS, PROPOSAL, film, sized, fit, end, day, snap, clock, sorted, drop, swap, replace, firstGap, when, find, note };
+  return { STEP, PAUSE, DAYS, PROPOSAL, film, sized, fit, toServer, fromServer, end, day, snap, clock, sorted, drop, swap, replace, firstGap, when, find, note };
 })();
 if (typeof module !== "undefined") module.exports = SCHEDULE;

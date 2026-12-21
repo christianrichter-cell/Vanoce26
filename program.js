@@ -119,7 +119,7 @@
   function take(program) {
     published = Boolean(program);
     rev = program ? program.rev : 0;
-    if (program) blocks = program.blocks;
+    if (program) blocks = S.fromServer(program.blocks);
   }
 
   /* Ukládání: po každé úpravě, vždy jen jeden požadavek najednou. */
@@ -171,16 +171,16 @@
     sent = now;
     store.set(PENDING, { blocks, rev, sent });
     try {
-      const r = await ask({ saveProgram: { blocks: now }, rev });
+      const r = await ask({ saveProgram: { blocks: S.toServer(now) }, rev });
       if (r.ok) {
         rev = r.rev;
         published = true;
         sent = null;
       } else if (r.error === "conflict") {
         // Když dorazil náš vlastní pokus, na který jen nepřišla odpověď, pokračuje se dál.
-        const ours = r.program && [now, before].some((x) => x && same(x, r.program.blocks));
+        const ours = r.program && [now, before].some((x) => x && same(x, S.fromServer(r.program.blocks)));
         sent = null;
-        if (ours) { rev = r.program.rev; published = true; dirty = dirty || !same(blocks, r.program.blocks); }
+        if (ours) { rev = r.program.rev; published = true; dirty = dirty || !same(blocks, S.fromServer(r.program.blocks)); }
         else {
           dirty = false;
           store.set(PENDING, null);

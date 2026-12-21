@@ -88,3 +88,7 @@ Sem doplnit, co máte připravené a má se o tom hlasovat:
 - Program 18.–24. 12.: [tv.seznam.cz](https://tv.seznam.cz/) (80 českých, filmových a dětských stanic), ČT ověřená na [ceskatelevize.cz](https://www.ceskatelevize.cz/tv-program/24.12.2026/), Prima na [iprima.cz](https://zeny.iprima.cz/vanoce-2026-na-prime-co-uvidite-na-stedry-den-527708)
 - Boží hod: [vtelce.cz](https://www.vtelce.cz/tv-program/vanoce-2026/)
 - Předplatné: [justwatch.com](https://www.justwatch.com/cz)
+
+## Přidáno po hlasování
+
+- **Pretty Woman** (1990, 119 min): bez hlasů, jen do programu. Na Netflixu, HBO Max ani Oneplay není (v Česku jen Disney+), zpětně z Primy 23. 12. 20:15–22:35.

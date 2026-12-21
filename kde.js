@@ -141,6 +141,10 @@ const PLACES = {
     tv: [],
     file: true,
   },
+  35: { // Pretty Woman, v Česku ho streamuje jen Disney+
+    online: [],
+    tv: [[-225, -85, "Prima"]],
+  },
   potter: { // nový seriál Harry Potter, díly 1 a 2
     online: [["HBO Max", "https://play.hbomax.com/"]],
     tv: [[1980, 2100, "HBO"]],

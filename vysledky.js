@@ -42,7 +42,7 @@
   }
 
   function draw(saved) {
-    const blocks = S.fit(saved);
+    const blocks = S.fit(S.fromServer(saved));
     const days = S.DAYS.map((d, i) => ({ d, list: S.sorted(blocks).filter((b) => S.day(b.start) === i) })).filter((x) => x.list.length);
     const body = el("div", { class: "body" }, ...days.map(({ d, list }) => el("section", {},
       el("h2", {}, d.name, " ", el("small", {}, d.date)), el("ol", {}, ...list.map(row)))));

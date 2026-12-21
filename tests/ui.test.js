@@ -1,7 +1,7 @@
 // Spuštění: NODE_PATH=<složka s playwright>/node_modules node tests/ui.test.js [část/počet částí, např. 0/3]
 const { chromium } = require("playwright");
 const fs = require("fs"), path = require("path"), assert = require("assert");
-const create = require("./dev-server.js"), { FILMS } = require("../films.js");
+const create = require("./dev-server.js"), { VOTE_FILMS: FILMS } = require("../films.js");
 const out = path.join(__dirname, "out");
 const sizes = [[320, 568], [360, 640], [375, 667], [390, 664], [390, 750], [393, 852], [768, 1024], [1280, 800]];
 const NOW = new Date("2026-12-20T18:00:00+01:00");

@@ -73,6 +73,17 @@ test("uložený program se starými délkami se srovná i s pauzami", () => {
   assert.deepEqual(r.map((b) => [b.min, S.clock(b.start)]), [[99, "10:00"], [45, "11:50"], [82, "15:00"]]);
   assert.deepEqual(S.fit(r), r);
 });
+test("film přidaný po hlasování jde skriptu jako blok s názvem a vrátí se zpátky", () => {
+  const blocks = [S.film(35, 600), S.film(1, 800), { key: "x1", title: "Oběd", min: 60, start: 1000 }];
+  const sent = S.toServer(blocks);
+  assert.deepEqual(sent[0], { key: "f35", title: "Pretty Woman", min: 119, start: 600 });
+  assert.deepEqual(sent.slice(1), blocks.slice(1));
+  assert.deepEqual(S.fromServer(sent), blocks);
+  // Vlastní blok, který se jen jmenuje stejně, filmem nestane.
+  assert.deepEqual(S.fromServer([{ key: "x2", title: "Pretty Woman", min: 60, start: 600 }])[0].film, undefined);
+  assert.equal(S.note(S.film(35, 600)), null);
+  assert.equal(S.find(S.film(35, 600)).back[0][2], "Prima");
+});
 test("první mezera", () => {
   assert.equal(S.firstGap([], 100), 540);
   assert.equal(S.firstGap([S.film(1, 545)], 100), 640);
@@ -84,7 +95,7 @@ test("upozorní na film, který v tu chvíli není kde pustit", () => {
   assert.equal(S.note(S.film(14, 600)), null);
   assert.equal(S.note({ ...by("potter"), start: 1930 }).text, "Do 9:00 není kde pustit");
   // Bez předplatného jsou jen tyhle.
-  assert.deepEqual(FILMS.filter((f) => !PLACES[f.id].online.length).map((f) => f.id), [8, 16, 24, 27, 33, 34]);
+  assert.deepEqual(FILMS.filter((f) => !PLACES[f.id].online.length).map((f) => f.id), [8, 16, 24, 27, 33, 34, 35]);
 });
 test("kde film najít: živě, zpětně nejvýš sedm dní, až potom", () => {
   const f = S.find(S.film(21, 1435));
