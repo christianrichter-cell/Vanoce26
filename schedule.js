@@ -4,7 +4,7 @@ const SCHEDULE = (() => {
   const films = typeof FILMS !== "undefined" ? FILMS : require("./films.js").FILMS;
   const places = typeof PLACES !== "undefined" ? PLACES : require("./kde.js").PLACES;
   const STEP = 5;
-  const PAUSE = 10;
+  const PAUSE = 5;
   const DAYS = [
     { name: "Štědrý den", date: "čtvrtek 24. prosince", from: 480, to: 1620 },
     { name: "Boží hod", date: "pátek 25. prosince", from: 1920, to: 2340, free: 2280 },

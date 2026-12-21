@@ -117,11 +117,11 @@ const overflow = () => {
     const pull = async (from, dx, dy, look) => { await page.mouse.move(from.x, from.y); await page.mouse.down(); await page.mouse.move(from.x + dx / 2, from.y + dy / 2, { steps: 4 }); await page.mouse.move(from.x + dx, from.y + dy, { steps: 6 }); if (look) await look(); await page.mouse.up(); };
     // Posun o půl hodiny dolů odsune to, co je pod ním.
     await pull(await center(page, "[data-key=f31]"), 0, 30 * k, async () => {
-      assert.equal(await page.locator("[data-key=f13]").getAttribute("data-next"), "nově 13:25");
+      assert.equal(await page.locator("[data-key=f13]").getAttribute("data-next"), "nově 13:20");
       await page.screenshot({ path: `${out}/program-tah.png` });
     });
     await saved(page);
-    assert.equal(at(s, "f31"), "11:35"); assert.equal(at(s, "f13"), "13:25");
+    assert.equal(at(s, "f31"), "11:35"); assert.equal(at(s, "f13"), "13:20");
     await family.getByText("Klaus").waitFor({ timeout: 12000 });
     assert.ok((await family.locator("li", { hasText: "Klaus" }).innerText()).includes("11:35"));
     await page.getByRole("button", { name: "Vrátit zpět" }).click(); await saved(page);

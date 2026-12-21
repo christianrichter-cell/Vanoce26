@@ -11,7 +11,7 @@ Hlasy jsou kompletní. Chris s Káťou chtějí z výsledků poskládat reálný
 
 ## Pravidla osy
 - Poloha se zarovnává po 5 minutách, délka bloku odpovídá délce filmu.
-- Mezi bloky je vždy aspoň 10 minut. Co je pod přetaženým blokem, odsune se dolů. Co je nad ním, zůstane.
+- Mezi bloky je vždy aspoň 5 minut (od 21. 12., dřív 10). Co je pod přetaženým blokem, odsune se dolů. Co je nad ním, zůstane.
 - Puštění na střed jiného bloku je prohodí.
 - Když by den přetekl přes konec osy, změna se neprovede a stránka řekne proč.
 - Filmy mimo program jsou v zásobníku podle bodů. Každý film může být v programu jednou.

@@ -25,7 +25,7 @@ test("položení do mezery nic nehne, těsné položení odsune zbytek", () => {
   const r = S.drop(a, S.film(13, 0), 700); ok(r);
   assert.deepEqual(times(r), { f1: "10:00", f13: "11:40", f2: "13:20" });
   const t = S.drop(a, S.film(13, 0), 745); ok(t);
-  assert.deepEqual(times(t), { f1: "10:00", f13: "12:25", f2: "13:45" });
+  assert.deepEqual(times(t), { f1: "10:00", f13: "12:25", f2: "13:40" });
 });
 test("přetažení za sousední film změní pořadí", () => {
   const r = S.drop([S.film(1, 600), S.film(2, 700)], S.film(1, 600), 800); ok(r);
@@ -65,12 +65,12 @@ test("jen živě v televizi trvá film i s reklamami", () => {
   assert.equal(S.note(S.film(10, 1110)), null);
   // Co je za živým filmem, se odsune až za konec vysílání.
   const next = S.drop([S.film(13, 1200)], honza, 1105); ok(next);
-  assert.equal(S.clock(next[1].start), "20:20");
+  assert.equal(S.clock(next[1].start), "20:15");
 });
 test("uložený program se starými délkami se srovná i s pauzami", () => {
   const old = [{ key: "f19", film: 19, min: 60, start: 600 }, { key: "x1", title: "Oběd", min: 45, start: 670 }, { key: "f23", film: 23, min: 125, start: 900 }];
   const r = S.fit(old); ok(r);
-  assert.deepEqual(r.map((b) => [b.min, S.clock(b.start)]), [[99, "10:00"], [45, "11:50"], [82, "15:00"]]);
+  assert.deepEqual(r.map((b) => [b.min, S.clock(b.start)]), [[99, "10:00"], [45, "11:45"], [82, "15:00"]]);
   assert.deepEqual(S.fit(r), r);
 });
 test("film přidaný po hlasování jde skriptu jako blok s názvem a vrátí se zpátky", () => {
@@ -86,7 +86,7 @@ test("film přidaný po hlasování jde skriptu jako blok s názvem a vrátí se
 });
 test("první mezera", () => {
   assert.equal(S.firstGap([], 100), 540);
-  assert.equal(S.firstGap([S.film(1, 545)], 100), 640);
+  assert.equal(S.firstGap([S.film(1, 545)], 100), 635);
   assert.equal(S.firstGap(S.PROPOSAL, 159), null);
 });
 test("upozorní na film, který v tu chvíli není kde pustit", () => {
