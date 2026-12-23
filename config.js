@@ -4,6 +4,6 @@ const CONFIG = {
   DEADLINE: "2026-12-23T12:00:00+01:00",
   PEOPLE: ["Chris", "Káťa", "Markét", "Slávek", "Matouš", "Barča"],
 };
-// Při vývoji na vlastním počítači se hlasy posílají jen místnímu testovacímu serveru.
-if (typeof location !== "undefined" && location.hostname === "localhost") CONFIG.ENDPOINT = "/exec";
+// Při vývoji na vlastním počítači a v domácí síti se hlasy posílají jen místnímu testovacímu serveru.
+if (typeof location !== "undefined" && /^(localhost|10\.[\d.]+|192\.168\.[\d.]+|172\.(1[6-9]|2\d|3[01])\.[\d.]+)$/.test(location.hostname)) CONFIG.ENDPOINT = "/exec";
 if (typeof module !== "undefined") module.exports = { CONFIG };

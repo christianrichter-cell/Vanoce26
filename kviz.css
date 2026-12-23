@@ -1,0 +1,98 @@
+/* Barvy odpovědí jsou stejné na telefonu i na televizi. */
+.a0 { --c: var(--berry); --t: #fff; }
+.a1 { --c: var(--candle); --t: var(--deep); }
+.a2 { --c: var(--mint); --t: var(--deep); }
+.a3 { --c: var(--snow); --t: var(--deep); }
+.answer { display: flex; align-items: center; background: var(--c); color: var(--t); font-weight: 700; text-align: left; }
+.answer b { flex: none; font-family: "Bellota", "Trebuchet MS", sans-serif; }
+.answer span { flex: 1; min-width: 0; }
+.timer svg { display: block; width: 100%; height: auto; overflow: visible; }
+.lamp { fill: #1b4a3c; }
+.lamp.on.k0 { fill: var(--candle); } .lamp.on.k1 { fill: var(--mint); } .lamp.on.k2 { fill: var(--snow); }
+.lamp.on.hurry { fill: #f0606a; }
+
+/* Telefon */
+.calm { text-align: center; }
+.calm h1 { margin-top: 12vh; font-size: clamp(1.75rem, 8.6vw, 2.5rem); }
+.calm p { margin-top: 12px; color: var(--moss); text-wrap: balance; }
+.calm p b { color: var(--snow); }
+.calm .place { margin-top: 10vh; color: var(--snow); font: 700 5.5rem/1 "Bellota", "Trebuchet MS", sans-serif; font-variant-numeric: tabular-nums; }
+.calm .place.good { color: var(--mint); }
+.calm .place + h1 { margin-top: 8px; }
+.calm h1 + .place { margin-top: 24px; }
+.top { display: flex; justify-content: space-between; color: var(--moss); }
+.top b { color: var(--snow); }
+.asking { display: flex; flex: 1 0 auto; flex-direction: column; padding-bottom: max(16px, env(safe-area-inset-bottom)); }
+.asking .timer { margin-top: 12px; }
+.asking h1 { margin: 16px 0; font-size: 1.375rem; }
+.asking .answers { display: grid; flex: 1; grid-auto-rows: 1fr; gap: 10px; }
+.asking .answer { width: 100%; min-height: 64px; gap: 14px; padding: 8px 18px; border-radius: 16px; font-size: 1.1875rem; line-height: 1.2; }
+.asking .answer b { font-size: 1.75rem; }
+.asking .answer:disabled { cursor: default; opacity: .35; }
+.asking .answer.picked { opacity: 1; outline: 4px solid var(--snow); outline-offset: 2px; }
+.asking .a3.picked { outline-color: var(--candle); }
+.asking .note { min-height: 1.5em; margin-top: 12px; color: var(--moss); text-align: center; }
+.host { width: 100%; max-width: 22rem; margin: 28px auto 0; text-align: center; }
+.host summary { display: grid; place-items: center; min-height: 44px; color: var(--moss); font-weight: 700; cursor: pointer; list-style: none; }
+.host summary::-webkit-details-marker { display: none; }
+.host label { display: block; margin: 8px 0 6px; }
+.entry form { max-width: 22rem; margin: 32px auto 0; }
+.entry form label { display: block; margin-bottom: 8px; }
+.entry #jmeno { font-size: 1.375rem; font-weight: 700; text-align: center; }
+.host input, .entry #jmeno { width: 100%; min-height: 52px; padding: 8px 18px; border: 2px solid var(--moss); border-radius: 26px; background: var(--deep); color: var(--snow); font-family: inherit; }
+.host input { font-size: 1.0625rem; }
+.go:disabled { opacity: .55; cursor: default; }
+.host .link { margin-top: 12px; text-align: center; }
+
+/* Televize: --u nastavuje tv.js podle okna. */
+.tv { overflow: hidden; height: 100vh; min-height: 0; }
+.tv #app { height: 100vh; }
+.tv .status { font-size: calc(2.4 * var(--u)); }
+.stage { display: flex; flex: 1; flex-direction: column; justify-content: center; width: calc(150 * var(--u)); margin: 0 auto; font-size: calc(3 * var(--u)); line-height: 1.25; }
+.stage p { color: var(--moss); }
+.crew { display: grid; grid-template-columns: repeat(2, 1fr); gap: calc(2 * var(--u)); margin: 0; padding: 0; list-style: none; }
+.crew li { overflow: hidden; height: calc(8 * var(--u)); padding: 0 calc(1.5 * var(--u)); border: calc(.4 * var(--u)) dashed var(--branch); border-radius: calc(4 * var(--u)); color: var(--moss); font: 700 calc(3.6 * var(--u))/calc(7.2 * var(--u)) "Bellota", "Trebuchet MS", sans-serif; text-align: center; text-overflow: ellipsis; white-space: nowrap; }
+.crew .in { border-style: solid; border-color: var(--candle); background: var(--candle); color: var(--deep); }
+.crew .in:nth-child(3n + 1) { border-color: var(--berry); background: var(--berry); color: #fff; }
+.crew .in:nth-child(3n) { border-color: var(--mint); background: var(--mint); }
+.joined { width: calc(70 * var(--u)); }
+.joined p { margin-bottom: calc(2.5 * var(--u)); }
+.lobby { flex-direction: row; align-items: center; justify-content: space-between; }
+.lobby h1 { font-size: calc(9 * var(--u)); }
+.invite img { display: block; width: calc(40 * var(--u)); height: calc(40 * var(--u)); margin: calc(3 * var(--u)) 0 calc(2 * var(--u)); border-radius: calc(1.5 * var(--u)); }
+.stage .url { color: var(--snow); font-weight: 700; }
+.soon { max-width: none; padding: 0; text-align: center; font-family: inherit; }
+.soon p { font-size: calc(4 * var(--u)); }
+.soon h1 { margin: calc(2 * var(--u)) 0; font-size: calc(12 * var(--u)); }
+.soon .count { color: var(--candle); font: 700 calc(22 * var(--u))/1 "Bellota", "Trebuchet MS", sans-serif; font-variant-numeric: tabular-nums; }
+.ask h1, .reveal h1 { margin: calc(1.5 * var(--u)) 0 calc(3 * var(--u)); font-size: calc(5.6 * var(--u)); }
+.tv .answers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: calc(2 * var(--u)); }
+.tv .answer { min-height: calc(12 * var(--u)); padding: calc(1 * var(--u)) calc(3 * var(--u)); border-radius: calc(2 * var(--u)); font-size: calc(4 * var(--u)); line-height: 1.15; }
+.tv .answer b { margin-right: calc(2.5 * var(--u)); font-size: calc(6 * var(--u)); }
+.ask .answers { margin-top: calc(4 * var(--u)); }
+.crew.small { display: flex; flex-wrap: wrap; justify-content: center; margin-top: calc(3 * var(--u)); }
+.crew.small li { height: calc(6 * var(--u)); padding: 0 calc(3 * var(--u)); font-size: calc(3 * var(--u)); line-height: calc(5.2 * var(--u)); }
+.crew.many { gap: calc(1 * var(--u)); }
+.crew.many li { height: calc(4.4 * var(--u)); padding: 0 calc(2 * var(--u)); font-size: calc(2.4 * var(--u)); line-height: calc(3.6 * var(--u)); }
+.stage .over { height: calc(6 * var(--u)); margin-top: calc(3.5 * var(--u)); color: var(--candle); text-align: center; }
+.split { display: grid; grid-template-columns: minmax(0, 1fr) calc(54 * var(--u)); gap: calc(5 * var(--u)); align-items: start; }
+.reveal .answers { grid-template-columns: 1fr; gap: calc(1.2 * var(--u)); }
+.reveal .answer { min-height: calc(8.5 * var(--u)); padding: calc(.6 * var(--u)) calc(2.5 * var(--u)); font-size: calc(3.4 * var(--u)); }
+.reveal .answer b { font-size: calc(4.4 * var(--u)); }
+.answer i { font-style: normal; }
+.reveal .wrong { background: var(--deep); color: var(--moss); }
+.reveal .right { outline: calc(.5 * var(--u)) solid var(--snow); outline-offset: calc(.4 * var(--u)); }
+.reveal .a3.right { outline-color: var(--candle); }
+.reveal .fact { margin-top: calc(2.5 * var(--u)); color: var(--snow); }
+.table { margin: 0; padding: 0; list-style: none; }
+.table li { display: grid; grid-template-columns: calc(5 * var(--u)) minmax(0, 1fr) auto calc(12 * var(--u)); align-items: center; gap: calc(1.5 * var(--u)); height: calc(var(--row) * var(--u)); border-bottom: calc(.2 * var(--u)) solid var(--branch); font-size: calc((1 + .32 * var(--row)) * var(--u)); line-height: 1.1; font-variant-numeric: tabular-nums; }
+.table span { color: var(--moss); } .table em { color: var(--mint); font-style: normal; } .table strong { text-align: right; }
+.final { text-align: center; }
+.final h1 { font-size: calc(9 * var(--u)); }
+.podium { display: flex; align-items: flex-end; justify-content: center; margin-top: calc(4 * var(--u)); }
+.step { display: flex; flex-direction: column; width: calc(32 * var(--u)); margin: 0 calc(1 * var(--u)); }
+.step b { font: 700 calc(4.2 * var(--u))/1.2 "Bellota", "Trebuchet MS", sans-serif; }
+.step span { color: var(--moss); }
+.step i { display: grid; place-items: center; height: calc(12 * var(--u)); margin-top: calc(1 * var(--u)); border-radius: calc(1.5 * var(--u)) calc(1.5 * var(--u)) 0 0; background: var(--mint); color: var(--deep); font: 700 calc(7 * var(--u))/1 "Bellota", "Trebuchet MS", sans-serif; }
+.p1 i { height: calc(30 * var(--u)); background: var(--candle); } .p2 i { height: calc(20 * var(--u)); background: var(--snow); }
+.stage .rest { margin-top: calc(3 * var(--u)); white-space: pre-wrap; }

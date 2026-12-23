@@ -39,6 +39,7 @@ function doPost(e) {
   } catch (err) {
     return reply_({ ok: false, error: "bad request" });
   }
+  if (data && data.quiz) return reply_(quiz_(data));
   if (data && data.program === true) return reply_({ ok: true, program: readProgram_() });
   if (data && data.editor === true) return reply_(editor_(data));
   if (data && data.saveProgram) return reply_(saveProgram_(data));

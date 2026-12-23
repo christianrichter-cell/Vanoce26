@@ -27,3 +27,15 @@ Jednorázové nastavení. Dělej ho pod účtem Google, kde chceš mít výsledk
 - Pro rodinu: [vanoce.svatba-chk.cz/vysledky](https://vanoce.svatba-chk.cz/vysledky)
 
 Uložený program je i v tabulce na listu **Program**. Upravuj ho ale na stránce, změny v listu se zpátky nenačtou.
+
+## Filmový kvíz
+1. V tabulce otevři **Rozšíření → Apps Script**. V souboru **Code.gs** najdi řádek `if (data && data.program === true) return …` a těsně nad něj vlož:
+   `if (data && data.quiz) return reply_(quiz_(data));`
+   Zbytek nech být, heslo zůstane, jak je.
+2. Vlevo u Soubory dej **+ → Skript**, pojmenuj ho **Kviz** a vlož obsah `apps-script/Kviz.gs`.
+3. Stejně přidej skript **Otazky** a vlož obsah `apps-script/Otazky.gs`. Tenhle soubor je jen v počítači, ve veřejném repozitáři není. Otázky v něm nejsou čitelné.
+4. Ulož všechny soubory. **Implementovat → Spravovat implementace**, tužka, **Nová verze**, **Implementovat**.
+
+- Televize: [vanoce.svatba-chk.cz/tv](https://vanoce.svatba-chk.cz/tv)
+- Telefony: [vanoce.svatba-chk.cz/kviz](https://vanoce.svatba-chk.cz/kviz). Ten, kdo hru vede, klepne na **Vést hru** a zadá heslo.
+- Po zkoušce klepni na **Začít novou hru**, body se smažou.
