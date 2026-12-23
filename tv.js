@@ -6,7 +6,7 @@
   let state = null, drawn = "", lamps = null, count = null;
 
   // Všechno je v násobcích --u, takže se obraz vejde i s lištou prohlížeče v televizi.
-  const fit = () => document.documentElement.style.setProperty("--u", Math.min(window.innerWidth / 160, window.innerHeight / 82) + "px");
+  const fit = () => document.documentElement.style.setProperty("--u", Math.min(window.innerWidth / 160, window.innerHeight / (document.body.classList.contains("music") ? 90 : 82)) + "px");
   window.addEventListener("resize", fit);
   fit();
 
@@ -23,7 +23,7 @@
   function soon() {
     count = el("p", { class: "count" });
     return el("main", { class: "stage soon" },
-      el("p", {}, state.inTopic === 1 ? "Okruh " + state.topicNo + " ze " + state.topics : "Otázka " + (state.q + 1) + " z " + state.total),
+      el("p", {}, state.inTopic === 1 ? "Okruh " + state.topicNo + (state.topics < 5 ? " ze " : " z ") + state.topics : "Otázka " + (state.q + 1) + " z " + state.total),
       el("h1", {}, state.topic), count);
   }
 
@@ -60,6 +60,7 @@
     const stage = state.phase !== "question" ? state.phase : QUIZ.now() < state.start ? "soon" : QUIZ.now() < state.end ? "open" : "over";
     const key = JSON.stringify([state.game, stage, state.q, state.players]);
     if (key !== drawn) {
+      if (state.phase !== "final") HUDBA.topic(state.topicNo || 1);
       drawn = key; lamps = count = null;
       const next = { lobby, soon, open: question, over: question, reveal, final }[stage]();
       while (app.firstChild) app.removeChild(app.firstChild);

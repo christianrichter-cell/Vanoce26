@@ -96,3 +96,19 @@
 .step i { display: grid; place-items: center; height: calc(12 * var(--u)); margin-top: calc(1 * var(--u)); border-radius: calc(1.5 * var(--u)) calc(1.5 * var(--u)) 0 0; background: var(--mint); color: var(--deep); font: 700 calc(7 * var(--u))/1 "Bellota", "Trebuchet MS", sans-serif; }
 .p1 i { height: calc(30 * var(--u)); background: var(--candle); } .p2 i { height: calc(20 * var(--u)); background: var(--snow); }
 .stage .rest { margin-top: calc(3 * var(--u)); white-space: pre-wrap; }
+
+/* Hudba: přehrávač YouTube musí být vidět a mít aspoň 200 × 200 px. Otázka mu nechá místo vpravo nahoře. */
+.tv { --ph: max(200px, calc(17 * var(--u))); --pw: max(200px, calc(28 * var(--u))); }
+.music-box { display: none; position: fixed; top: calc(3 * var(--u)); right: calc(50vw - 75 * var(--u)); width: var(--pw); height: var(--ph); overflow: hidden; border-radius: calc(1.5 * var(--u)); background: var(--deep); }
+.music .music-box { display: block; }
+.music-box iframe { display: block; border: 0; }
+.music-button { position: fixed; right: calc(50vw - 75 * var(--u)); bottom: calc(1 * var(--u)); padding: calc(.6 * var(--u)) calc(2 * var(--u)); border-radius: calc(3 * var(--u)); color: var(--moss); font-size: calc(2.2 * var(--u)); font-weight: 700; }
+.tv:not(.music) .music-button { background: var(--branch); color: var(--snow); }
+.music .ask, .music .reveal { justify-content: flex-start; padding-top: calc(3 * var(--u)); }
+.music .ask h1, .music .reveal h1 { min-height: calc(var(--ph) - 5 * var(--u)); padding-right: calc(var(--pw) + 4 * var(--u)); }
+.music .ask .answers { margin-top: calc(3 * var(--u)); }
+.music .lobby { align-items: flex-end; padding-bottom: calc(8 * var(--u)); }
+.music .final { justify-content: flex-end; padding-bottom: calc(7 * var(--u)); }
+.music .final h1 { width: calc(150 * var(--u) - 2 * var(--pw) - 6 * var(--u)); margin: 0 auto; font-size: calc(7 * var(--u)); }
+.music .lobby .crew { gap: calc(1 * var(--u)) calc(2 * var(--u)); }
+.music .lobby .crew li { height: calc(6.4 * var(--u)); line-height: calc(5.6 * var(--u)); }

@@ -16,6 +16,13 @@ const overflow = () => {
     const box = (p.closest(".answer,.crew li,.go,.table li,.step") || document.documentElement).getBoundingClientRect();
     for (const b of r.getClientRects()) if (b.left < -1 || b.right > W + 1 || b.top < -1 || b.bottom > H + 1 || b.left < box.left - 1 || b.right > box.right + 1 || b.bottom > box.bottom + 4) { bad.push(walk.currentNode.data); break; }
   }
+  // Přehrávač hudby nesmí překrýt text ani QR kód.
+  const music = document.body.classList.contains("music") && document.querySelector(".music-box").getBoundingClientRect();
+  if (music) for (const n of document.querySelectorAll(".stage h1,.stage p,.stage li,.stage img,.answer,.timer,.step")) {
+    const r = document.createRange(); r.selectNodeContents(n);
+    const b = n.matches("h1,p") ? r.getBoundingClientRect() : n.getBoundingClientRect();
+    if (b.width && b.right > music.left && b.left < music.right && b.top < music.bottom && b.bottom > music.top) bad.push("pod přehrávačem: " + (n.textContent || n.className));
+  }
   return bad;
 };
 (async () => {
@@ -26,7 +33,11 @@ const overflow = () => {
     const page = await ctx.newPage(); page.on("pageerror", (e) => problems.push("chyba: " + e.message)); page.on("dialog", (d) => d.accept());
     await page.goto(`http://localhost:${s.address().port}/${p}`); return page;
   };
-  const check = async (page, name) => { await page.evaluate(() => document.fonts.ready); const bad = await page.evaluate(overflow); if (bad.length) problems.push(name + ": " + bad.join(" / ")); await page.screenshot({ path: path.join(out, "kviz-" + name + ".png") }); };
+  const check = async (page, name) => { await page.evaluate(() => document.fonts.ready); const bad = await page.evaluate(overflow); if (bad.length) problems.push(name + ": " + bad.join(" / ")); await page.screenshot({ path: path.join(out, "kviz-" + name + ".png") });
+    if (await page.locator("body.tv").count()) {
+      const music = (on) => page.evaluate((v) => { document.body.classList.toggle("music", v); dispatchEvent(new Event("resize")); }, on);
+      await music(true); const more = await page.evaluate(overflow); if (more.length) problems.push(name + " s hudbou: " + more.join(" / ")); await page.screenshot({ path: path.join(out, "kviz-" + name + "-hudba.png") }); await music(false);
+    } };
   const lead = async (page) => { await page.getByText("Vést hru").click(); await page.getByLabel("Heslo").fill("tajneheslo"); await page.getByRole("button", { name: "Odemknout" }).click(); };
   const jobs = {
     async hra() {
