@@ -1,12 +1,12 @@
 "use strict";
-/* Hudba na televizi: oficiální přehrávač YouTube v rohu, pro každý okruh jedna koleda pořád dokola.
+/* Hudba na televizi: oficiální přehrávač YouTube v rohu, pro každý okruh jedna filmová skladba pořád dokola.
    Nic se nestahuje. První spuštění musí být klepnutím, jinak prohlížeč zvuk nepustí. */
 const HUDBA = (() => {
   const SONGS = [
-    ["FVuCVQwB9yY", "nj1yP7QNJ9Q"], // Narodil se Kristus Pán, Bambini di Praga
-    ["hLf0-lro8X8", "-aQw3DoGuqs"], // Jingle Bells, Frank Sinatra
-    ["Ifv3QbpwU0k", "xPmNbCIkr3U"], // Nesem vám noviny, Bambini di Praga
-    ["RGqVS6ONO4Y", "GI0yFJj_vHg"], // Carol of the Bells, John Williams
+    ["Qd-Nst9zKJ8", "-DreB7a-TpI"], // Tři oříšky pro Popelku, úvodní motiv, Karel Svoboda
+    ["rQ0r-R0M0ZA", "QFvCshTdq1Y"], // Sám doma, Somewhere in My Memory, John Williams
+    ["tbBAZ50bWJg", "KzDeJQVRxeo"], // Shrek, Fairytale, Harry Gregson-Williams
+    ["p_1kbjw9XXA", "oHwgPlCn8cs"], // Polární expres, suita, Alan Silvestri
     ["3yS6Gqn7XYQ", "MMvfOUer3Vo"], // Christmas at Hogwarts, Harry Potter a Kámen mudrců
   ];
   let player = null, ready = false, on = false, song = 0, spare = 0, errors = 0;
