@@ -55,6 +55,16 @@
       table.length > 3 && el("p", { class: "rest" }, table.slice(3).map((p) => (p.place + ". " + p.name + " " + points(p.score)).replace(/ /g, "\u00a0")).join("   ")));
   }
 
+  // Před okruhem jeho fotka, před otázkou a pod ní fotka otázky. Pod textem je ztlumená.
+  function photo(stage) {
+    if (state.phase !== "question" && state.phase !== "reveal") { FOTKY.show(null); FOTKY.warm(1, 0); return; }
+    const opening = stage === "soon" && state.inTopic === 1;
+    FOTKY.show(state.topicNo, opening ? 0 : state.inTopic, stage !== "soon");
+    if (opening) FOTKY.warm(state.topicNo, 1);
+    else if (state.inTopic < 5) FOTKY.warm(state.topicNo, state.inTopic + 1);
+    else FOTKY.warm(state.topicNo + 1, 0);
+  }
+
   function draw() {
     if (!state) return;
     const stage = state.phase !== "question" ? state.phase : QUIZ.now() < state.start ? "soon" : QUIZ.now() < state.end ? "open" : "over";
@@ -62,6 +72,7 @@
     if (key !== drawn) {
       if (state.phase !== "final") HUDBA.topic(state.topicNo || 1);
       drawn = key; lamps = count = null;
+      photo(stage);
       const next = { lobby, soon, open: question, over: question, reveal, final }[stage]();
       while (app.firstChild) app.removeChild(app.firstChild);
       app.append(next);

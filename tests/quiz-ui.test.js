@@ -1,4 +1,4 @@
-// Spuštění: NODE_PATH=<složka s playwright>/node_modules node tests/quiz-ui.test.js [hra|vypadek|velikosti]
+// Spuštění: NODE_PATH=<složka s playwright>/node_modules node tests/quiz-ui.test.js [hra|vypadek|velikosti|fotky|fotky-velikosti]
 const { chromium } = require("playwright");
 const fs = require("fs"), path = require("path"), assert = require("assert"), create = require("./dev-server.js");
 const NAMES = ["Chris", "Káťa", "Maxmiliánka", "Švagr Zdeněk", "Babička Mája", "Teta Růžena", "Děda", "Strýc Alois", "Bára", "WWWWWWWWWWWW", "Matouš"];
@@ -89,7 +89,30 @@ const overflow = () => {
       for (let i = 1; i < 20; i++) { next(); all(); await new Promise((r) => setTimeout(r, 2720)); }
       next(); await every("konec", ".calm h1, .podium");
     },
+    // Každá fotka se načte, text je čitelný a bez obrázků kvíz vypadá jako dřív.
+    async fotky(small) {
+      const s = await site({}), file = path.join(__dirname, "../apps-script/Otazky.gs");
+      const topics = fs.existsSync(file) ? JSON.parse(Buffer.from([...fs.readFileSync(file, "utf8").matchAll(/"([^"]+)"/g)].map((m) => m[1]).join(""), "base64")) : require("./zkusebni-otazky.js");
+      const players = NAMES.map((name, i) => ({ name, score: 1000 * i, gain: 0, answered: i % 2 > 0 }));
+      const walk = async (t, w, h, blocked) => {
+        const page = await open(s, "kviz", w, h); let state;
+        await page.route("**/exec", (r) => r.fulfill({ json: { ok: true, state: { ...state, now: Date.now() } } }));
+        if (blocked) await page.route("https://images.justwatch.com/**", (r) => r.abort());
+        const set = (i, phase, lead) => { const q = topics[t].questions[i], start = Date.now() + lead; state = { game: 1, phase, q: t * 5 + i, total: 25, max: 11, me: null, players, topic: topics[t].name, topicNo: t + 1, topics: 5, inTopic: i + 1, text: q.text, options: q.options, start, end: start + 20000, mine: null, ...(phase === "reveal" ? { correct: q.correct, fact: q.fact, counts: [2, 3, 4, 2] } : {}) }; };
+        const shown = async (name) => { if (blocked) { assert.equal(await page.locator(".with-photo").count(), 0); } else await page.waitForFunction(() => !FOTKY.waiting() && document.querySelector(".photo img").naturalWidth > 1000); await check(page, name); };
+        set(0, "question", 60000); await page.goto(page.url().replace("/kviz", "/tv")); await page.locator(".count").waitFor(); if (blocked) await page.waitForTimeout(500); await shown(`foto-${w}-${t + 1}-0`);
+        for (let i = 0; i < (blocked ? 1 : 5); i++) {
+          if (i) { set(i, "question", 60000); await page.getByText(`Otázka ${t * 5 + i + 1} z 25`).waitFor(); await shown(`foto-${w}-${t + 1}-${i + 1}`); }
+          set(i, "question", -1000); await page.locator(".ask").waitFor(); await shown(`foto-${w}-${t + 1}-${i + 1}-otazka`);
+          if (!i) { set(i, "reveal", -9000); await page.locator(".reveal").waitFor(); await shown(`foto-${w}-${t + 1}-${i + 1}-odhaleni`); }
+        }
+        await page.context().close();
+      };
+      if (!small) await Promise.all(topics.map((_, t) => walk(t, 1920, 1080)));
+      else await Promise.all([walk(0, 1280, 640), walk(4, 3840, 2160), walk(1, 1440, 900, true)]);
+    },
   };
+  jobs["fotky-velikosti"] = () => jobs.fotky(true);
   const which = process.argv[2] ? [process.argv[2]] : Object.keys(jobs);
   for (const name of which) try { await jobs[name](); console.log("ok", name); } catch (e) { problems.push(name + ": " + e.stack.split("\n").slice(0, 8).join("\n")); }
   await browser.close(); console.log(problems.length ? [...new Set(problems)].join("\n") : "Vše prošlo"); process.exit(problems.length ? 1 : 0);

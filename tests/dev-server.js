@@ -2,7 +2,7 @@
 const http = require("http"), fs = require("fs"), path = require("path");
 const root = path.join(__dirname, "..");
 const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml" };
-const pages = new Set(["/index.html", "/style.css", "/app.js", "/films.js", "/config.js", "/schedule.js", "/kde.js", "/program.html", "/program.css", "/program.js", "/vysledky.html", "/vysledky.css", "/vysledky.js", "/kviz.html", "/kviz.css", "/kviz.js", "/kviz-spojeni.js", "/kviz-qr.svg", "/tv.html", "/tv.js", "/tv-hudba.js"]);
+const pages = new Set(["/index.html", "/style.css", "/app.js", "/films.js", "/config.js", "/schedule.js", "/kde.js", "/program.html", "/program.css", "/program.js", "/vysledky.html", "/vysledky.css", "/vysledky.js", "/kviz.html", "/kviz.css", "/kviz.js", "/kviz-spojeni.js", "/kviz-qr.svg", "/tv.html", "/tv.js", "/tv-hudba.js", "/tv-obrazky.js"]);
 module.exports = function create(options) {
 const google = require("./fake-google.js")("tajneheslo", options);
 const server = http.createServer((req, res) => {

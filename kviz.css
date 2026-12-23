@@ -112,3 +112,16 @@
 .music .final h1 { width: calc(150 * var(--u) - 2 * var(--pw) - 6 * var(--u)); margin: 0 auto; font-size: calc(7 * var(--u)); }
 .music .lobby .crew { gap: calc(1 * var(--u)) calc(2 * var(--u)); }
 .music .lobby .crew li { height: calc(6.4 * var(--u)); line-height: calc(5.6 * var(--u)); }
+
+/* Fotky na pozadí televize. Při odpočtu jsou vidět naplno a text je dole, pod otázkou jsou ztlumené. */
+.tv { background: none; }
+.photo { position: fixed; inset: 0; z-index: -1; overflow: hidden; }
+.photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%; transform-origin: 50% 60%; animation: photo-in .8s ease-out; }
+@keyframes photo-in { from { opacity: 0; } }
+.with-photo .photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 35%, rgba(10, 34, 27, .92) 80%); }
+.with-photo.dim .photo::after { background: rgba(10, 34, 27, .74); }
+.with-photo .soon { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: end; align-items: end; column-gap: calc(4 * var(--u)); padding-bottom: calc(6 * var(--u)); text-align: left; }
+.with-photo .soon h1 { grid-column: 1; margin: 0; font-size: calc(10 * var(--u)); line-height: 1.1; }
+.with-photo .soon .count { grid-area: 1 / 2 / 3 / 3; }
+.with-photo .stage > p:not(.over):not(.count) { color: var(--snow); }
+@media (prefers-reduced-motion: reduce) { .photo img { animation: none; } }

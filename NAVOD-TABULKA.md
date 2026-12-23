@@ -40,3 +40,4 @@ Uložený program je i v tabulce na listu **Program**. Upravuj ho ale na stránc
 - Telefony: [vanoce.svatba-chk.cz/kviz](https://vanoce.svatba-chk.cz/kviz). Ten, kdo hru vede, klepne na **Vést hru** a zadá heslo.
 - Po zkoušce klepni na **Začít novou hru**, body se smažou.
 - Hudba: na televizi klepni jednou na **Zapnout hudbu**. Každý okruh má svou koledu z YouTube, pořád dokola.
+- Fotky: televize je bere z JustWatch, seznam je v `tv-obrazky.js`. Když se nenačtou, zůstane zelené pozadí.
