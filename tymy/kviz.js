@@ -13,7 +13,7 @@
     store.set("kviz3-id", id);
   }
   let password = store.get("kviz3-heslo");
-  let state = null, picking = false, drawn = "", lamps = null, count = null, locking = null, sent = null, busy = false, held = 0;
+  let state = null, picking = false, drawn = "", shown = "", lamps = null, count = null, locking = null, sent = null, busy = false, held = 0;
 
   const team = () => state.teams[state.me.team];
   const nameOf = (no) => (state.players.find((p) => p.no === no) || {}).name || "";
@@ -92,6 +92,10 @@
     }
     return screen("calm mine", el("p", {}, "Tvůj tým"), el("h1", {}, team().name), crew(),
       naming || el("p", {}, "Jméno týmu napíše kapitán, " + nameOf(team().captain) + "."), takeover());
+  }
+
+  function guide() {
+    return screen("calm", top(), el("h1", {}, "Jak se hraje"), QUIZ.rules());
   }
 
   function pause() {
@@ -179,7 +183,7 @@
       el("button", { class: "link", type: "button", onclick: () => { picking = true; draw(true); } }, "Změnit jméno"));
     if (state.me.paused && state.phase !== "final") return screen("calm", top(), el("h1", {}, "Máš pauzu"), el("p", {}, "Tým zatím hraje bez tebe. Vrátit tě může ten, kdo hru vede."));
     if (state.phase === "question") return QUIZ.now() < state.start ? soon() : question();
-    return { teams, break: pause, reveal, final }[state.phase]();
+    return { teams, rules: guide, break: pause, reveal, final }[state.phase]();
   }
 
   function draw(force) {
@@ -197,6 +201,9 @@
       // Rozepsaný text zůstane, uložený se smí nahradit novým.
       typed.forEach(([field, value, first]) => { const n = document.getElementById(field); if (n && value !== first) n.value = value; });
       if (focus && document.getElementById(focus)) document.getElementById(focus).focus();
+      // Každá nová obrazovka začíná nahoře, i když byl telefon odrolovaný.
+      const now = state.step + stage;
+      if (now !== shown) { shown = now; window.scrollTo(0, 0); }
     }
     if (lamps) lamps.update(Math.max(0, Math.min(1, (state.end - QUIZ.now()) / (state.end - state.start))));
     if (count) count.textContent = Math.max(1, Math.ceil((state.start - QUIZ.now()) / 1000));

@@ -35,6 +35,10 @@
       el("div", { class: "columns" }, ...state.teams.map((t, i) => el("section", { class: "team t" + i }, el("h2", {}, t.name), el("ul", {}, ...t.members.map((no) => el("li", {}, crown(no, t))))))));
   }
 
+  function rules() {
+    return el("main", { class: "stage rules" }, el("h1", {}, "Jak se hraje"), QUIZ.rules());
+  }
+
   function pause() {
     const n = state.topicNo;
     return el("main", { class: "stage pause" },
@@ -114,7 +118,7 @@
       if (state.topicNo) HUDBA.topic(state.topicNo, state.inTopic || 1);
       drawn = key; lamps = count = lottery = null;
       photo(stage);
-      const next = { signup, lots, teams, break: pause, soon, open: question, over: question, reveal, final }[stage]();
+      const next = { signup, lots, teams, rules, break: pause, soon, open: question, over: question, reveal, final }[stage]();
       while (app.firstChild) app.removeChild(app.firstChild);
       app.append(next);
     }

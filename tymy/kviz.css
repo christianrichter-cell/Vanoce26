@@ -138,6 +138,10 @@
 .top { gap: 12px; padding-top: 4px; } .top b { min-width: 0; } .top span { flex: none; }
 .calm .next { margin-top: 7vh; } .calm .next + h1 { margin-top: 4px; }
 .calm .small { font-size: .9375rem; }
+.rulebook { max-width: 26rem; margin: 20px auto 0; padding: 0; list-style: none; text-align: left; }
+.rulebook li { padding: 12px 0; border-top: 1px solid var(--branch); color: var(--moss); }
+.rulebook li:first-child { border-top: 0; }
+.rulebook b { display: block; color: var(--candle); }
 .choice { display: block; width: 100%; min-height: 48px; margin-top: 10px; padding: 8px 18px; border: 2px solid var(--moss); border-radius: 26px; font-weight: 700; }
 .choice[aria-pressed="true"] { border-color: var(--candle); background: var(--candle); color: var(--deep); }
 .joker { max-width: 22rem; margin: 0 auto; } .joker p { margin-bottom: 14px; }
@@ -200,3 +204,10 @@
 .podium { margin-top: calc(2.5 * var(--u)); }
 .p1 i { height: calc(22 * var(--u)); background: var(--team); } .p2 i { height: calc(15 * var(--u)); background: var(--team); } .step i { height: calc(9 * var(--u)); }
 .music .draw > h1, .music .draw > p, .music .pool { margin-left: var(--pw); margin-right: var(--pw); }
+.rules h1 { margin-bottom: calc(3 * var(--u)); font-size: calc(7 * var(--u)); }
+.tv .rulebook { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(2 * var(--u)); max-width: none; margin: 0; }
+.tv .rulebook li { padding: calc(1.4 * var(--u)) calc(2.2 * var(--u)); border: 0; border-radius: calc(1.5 * var(--u)); background: rgba(10, 18, 40, .72); color: var(--snow); font-size: calc(2.8 * var(--u)); }
+.tv .rulebook b { margin-bottom: calc(.4 * var(--u)); font-size: calc(3.6 * var(--u)); }
+.music .rules { justify-content: flex-start; padding-top: calc(3 * var(--u)); }
+.music .rules h1 { display: flex; align-items: center; min-height: calc(var(--ph) - 1 * var(--u)); margin-bottom: calc(1.5 * var(--u)); padding-right: var(--pw); }
+.music .rulebook { gap: calc(1.2 * var(--u)) calc(2 * var(--u)); }

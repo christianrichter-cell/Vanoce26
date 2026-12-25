@@ -1,7 +1,7 @@
 /**
  * Týmový kvíz: příkazy, fáze hry a pohled pro telefony a televizi.
  * Fáze se počítá z času, takže nikde nemusí běžet žádný časovač.
- * Krok hry (step): signup, teams, trial, break1–5, q0–q49, r0, r1, final.
+ * Krok hry (step): signup, teams, rules, trial, break1–5, q0–q49, r0, r1, final.
  */
 
 const LEAD = 6000; // odpočet před otázkou
@@ -75,8 +75,13 @@ function host_(game, data, now) {
     return null;
   }
   if (data.step !== game.step) return "late";
-  if (data.action === "trial") {
+  if (data.action === "rules") {
     if (game.step !== "teams" && game.step !== "break1") return "late";
+    game.step = "rules";
+    return null;
+  }
+  if (data.action === "trial") {
+    if (["teams", "rules", "break1"].indexOf(game.step) < 0) return "late";
     delete game.votes.trial;
     delete game.results.trial;
     ask_(game, "trial", now);
@@ -98,7 +103,7 @@ function host_(game, data, now) {
 
 function next_(game, now) {
   const step = game.step;
-  if (step === "teams") { game.step = "break1"; return null; }
+  if (step === "teams" || step === "rules") { game.step = "break1"; return null; }
   if (/^break/.test(step)) {
     const topic = Number(step.slice(5));
     // Kdo žolíka nepoužil, tomu platí v posledním okruhu.

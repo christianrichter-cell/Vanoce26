@@ -67,7 +67,7 @@ function shuffled_(list) {
 /** Losuje jen z rozdělení, které vedoucí viděl, takže dvojí klepnutí losuje jednou. */
 function draw_(game, data, now) {
   if (data.draws !== game.draws) return "late";
-  if (["signup", "teams", "break1", "trial"].indexOf(game.step) < 0 || phase_(game, now) === "question") return "late";
+  if (["signup", "teams", "rules", "break1", "trial"].indexOf(game.step) < 0 || phase_(game, now) === "question") return "late";
   const all = Object.keys(game.players).map(Number);
   if (all.length < MIN_PLAYERS) return "few";
   const key = (groups) => groups.map((g) => g.slice().sort((a, b) => a - b).join()).sort().join("|");

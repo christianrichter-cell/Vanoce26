@@ -18,7 +18,8 @@ Třetí kvíz, základ je kopie druhého kvízu (složka Kviz2). Hraje se v jedn
 - Registrace přes QR a jméno, 6 až 9 hráčů, 3 týmy po 2 až 3, velikosti se liší nejvýš o jednoho.
 - Losuje server, všichni vidí stejný výsledek. Televize animuje, telefon ukáže barvu týmu a spoluhráče.
 - Losovat znovu lze kolikrát je potřeba až do začátku prvního okruhu, s potvrzením. Výsledek se musí lišit, jména týmů a kapitáni se určí znovu.
-- Po losování je zkušební otázka bez bodů. I po ní lze losovat znovu.
+- Po losování vedoucí ukáže pravidla na televizi i v telefonech, nebo je přeskočí. Vrátit se k nim jde až do začátku prvního okruhu.
+- Potom je zkušební otázka bez bodů. I po ní lze losovat znovu.
 - Opozdilec jde do nejmenšího týmu.
 
 ## Kapitán

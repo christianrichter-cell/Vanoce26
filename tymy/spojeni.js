@@ -80,8 +80,20 @@ const QUIZ = (() => {
     return box;
   }
 
+  /** Pravidla před hrou, stejná na televizi i v telefonu. */
+  function rules() {
+    return el("ul", { class: "rulebook" }, ...[
+      ["5 okruhů po 10 otázkách", "Na odpověď máte 60 sekund. Správná má 100 bodů, za rychlost nic navíc není."],
+      ["Hlasuje každý na svém telefonu", "Hlasy týmu uvidíš, až odpovíš nebo dáš Nevím. Pak se potichu poraďte."],
+      ["Shoda se za 3 sekundy zamkne", "Jinak platí většina a při rovnosti hlas kapitána."],
+      ["Pátá otázka okruhu je sólo", "Máte 30 sekund a neradíte se. Čím víc z vás odpoví správně, tím víc bodů."],
+      ["Žolík je jeden za hru", "Zdvojnásobí body z celého okruhu. Kapitán ho zahraje tajně před okruhem, jinak platí v posledním."],
+      ["Kapitán má korunku", "Po každém okruhu se střídá. Většinu může potvrdit dřív, než vyprší čas."],
+    ].map(([title, text]) => el("li", {}, el("b", {}, title), text)));
+  }
+
   return {
-    el, ask, poll, bulbs, stayAwake,
+    el, ask, poll, bulbs, stayAwake, rules,
     now: () => Date.now() + offset,
     start(getParams, onState) { params = getParams; listener = onState; poll(); stayAwake(); },
     say(text) { statusEl.textContent = text; },

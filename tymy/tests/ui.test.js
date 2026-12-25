@@ -14,7 +14,7 @@ const overflow = () => {
     const p = walk.currentNode.parentElement; if (!walk.currentNode.data.trim() || p.closest("script,noscript,details:not([open]) form,details:not([open]) ul,details:not([open]) button")) continue;
     const clip = p.closest(".crew li,.status-row li,.team h2"); if (clip && getComputedStyle(clip).textOverflow === "ellipsis") continue;
     const r = document.createRange(); r.selectNodeContents(walk.currentNode);
-    const box = (p.closest(".answer,.go,.choice,.table li,.step,.team,.awards li") || document.documentElement).getBoundingClientRect();
+    const box = (p.closest(".answer,.go,.choice,.table li,.rulebook li,.step,.team,.awards li") || document.documentElement).getBoundingClientRect();
     for (const b of r.getClientRects()) if (b.left < -1 || b.right > W + 1 || b.top < -1 || b.bottom > H + 1 || b.left < box.left - 1 || b.right > box.right + 1 || b.bottom > box.bottom + 4) { bad.push(walk.currentNode.data); break; }
   }
   const music = document.body.classList.contains("music") && document.querySelector(".music-box").getBoundingClientRect();
@@ -54,7 +54,7 @@ const overflow = () => {
   const index = (s, no) => { for (let i = 0; i < 9; i++) if (s.state(i).me?.no === no) return i; };
   const jobs = {
     async telefon() {
-      const s = await site({ LEAD: 1200, TOPIC_LEAD: 1200, LIMIT: 14000, SOLO_LIMIT: 9000, GRACE: 500 });
+      const s = await site({ LEAD: 1200, TOPIC_LEAD: 3500, LIMIT: 14000, SOLO_LIMIT: 9000, GRACE: 500 });
       crowd(s); s.host("draw"); const t = s.state().teams[0], cap = index(s, t.captain), rest = t.members.filter((n) => n !== t.captain).map((n) => index(s, n));
       const [a, b, c] = await Promise.all([cap, ...rest].map((i) => open(s, "kviz3", 390, 844, i)));
       await a.getByText("Losuje se").waitFor(); assert.equal(await a.locator("body").getAttribute("data-team"), "", "barva neprozradí tým před televizí");
@@ -82,7 +82,7 @@ const overflow = () => {
       await enter(p, "Chris"); assert.equal(await button(p, "Rozlosovat týmy").count(), 0); await unlock(p, "spatne"); await p.getByText("Heslo nesedí.").waitFor(); await unlock(p); await button(p, "Rozlosovat týmy").waitFor(); assert.ok(await button(p, "Rozlosovat týmy").isDisabled());
       crowd(s, 1); await p.getByText("Hráči").click(); await p.locator(".manage li", { hasText: "Matouš" }).getByRole("button", { name: "Odebrat" }).click(); await p.locator(".manage li", { hasText: "Matouš" }).waitFor({ state: "detached" }); assert.ok(await p.locator(".manage[open]").count(), "seznam zůstane otevřený");
       s.ask({ quiz: "join", id: uid(8), name: "Matouš" }); await button(p, "Rozlosovat týmy").click(); await tv.getByText("Losujeme týmy").waitFor(); await nap(1500); await check(tv, "tv-losovani-micha"); await nap(3000); const half = await tv.locator(".columns li").count(); assert.ok(half > 1 && half < 9, "v půlce je rozlosovaná část: " + half); await tv.screenshot({ path: path.join(out, "tv-losovani.png") }); await tv.getByText("Sedněte si k sobě").waitFor();
-      assert.equal(s.state().draws, 1); await button(p, "Losovat znovu").click(); await tv.getByText("Losujeme týmy").waitFor(); assert.equal(s.state().draws, 2); await button(p, "Zkušební otázka").click(); await p.locator(".answer").first().waitFor();
+      assert.equal(s.state().draws, 1); await button(p, "Losovat znovu").click(); await tv.getByText("Losujeme týmy").waitFor(); assert.equal(s.state().draws, 2); await button(p, "Vysvětlit pravidla").click(); await Promise.all([p, tv].map((x) => x.getByText("Jak se hraje").waitFor())); await button(p, "Zkušební otázka").click(); await p.locator(".answer").first().waitFor();
       await p.locator(".manage li", { hasText: "Matouš" }).getByRole("button", { name: "Pozastavit" }).click(); await p.getByText("má pauzu").waitFor(); await button(p, "Vrátit").click(); await button(p, "Vrátit").waitFor({ state: "detached" });
       await button(p, "Připravit první okruh").click(); await p.getByText("O žolíkovi rozhodnuto: 0 ze 3 týmů.").waitFor(); const t = s.state().teams.find((x) => !x.members.includes(s.state(0).me.no)); s.send(index(s, t.captain), "joker", { topic: 1, play: true }); await p.getByText("O žolíkovi rozhodnuto: 1 ze 3 týmů.").waitFor(); assert.equal(await p.getByText(/hraje|zahraje/).count(), 0);
       assert.equal(await button(p, "Ukončit hru").count(), 0); await button(p, "Spustit okruh 1").click(); await tv.getByText("Žolíka hraje: " + t.name).waitFor(); await p.locator(".answer").first().waitFor(); for (let i = 0; i < 9; i++) s.send(i, "vote", { choice: 0 });
@@ -102,6 +102,8 @@ const overflow = () => {
       const jump = async (ms) => { shift += ms; await reload(); };
       await every("vstup", ".entry h1", ".lobby h1"); crowd(s); await pages[1][1].evaluate(() => localStorage.setItem("kviz3-heslo", '"tajneheslo"')); await reload(); await every("lobby", ".calm h1", ".crew li:nth-child(9)");
       s.host("draw"); for (const t of s.state().teams) s.send(index(s, t.captain), "teamName", { name: ["WWWWWWWWWWWWWWWW", "Žluťoučcí koníčci".slice(0, 16), "Vosy"][s.state().teams.findIndex((x) => x.captain === t.captain)] }); await jump(9000); await every("tymy", ".mates li", ".columns li:nth-child(3)");
+      const lead = pages[1][1]; await lead.setViewportSize({ width: 390, height: 600 }); await lead.evaluate(() => scrollTo(0, 9999)); assert.ok(await lead.evaluate(() => scrollY) > 0);
+      s.host("rules"); await lead.locator(".rulebook").waitFor(); assert.equal(await lead.evaluate(() => scrollY), 0, "nová obrazovka začíná nahoře"); await lead.setViewportSize({ width: 390, height: 844 }); await every("pravidla", ".rulebook", ".rulebook");
       s.host("trial"); await every("zkouska-odpocet", ".calm .place", ".count"); s.host("next"); const go = () => { shift += s.state().start - Date.now() + 200; }; const end = () => { shift += s.state().end - Date.now() + 4100; };
       end(); s.host("next"); await reload(); await every("pauza1", ".calm .next", ".pause h1"); for (const t of s.state().teams.slice(0, 2)) s.send(index(s, t.captain), "joker", { topic: 1, play: true });
       s.host("next"); await every("odpocet", ".calm .place", ".count"); go(); for (let i = 0; i < 9; i++) if (i !== 4) s.send(i, "vote", { choice: [1, 2, -1, 1, 3, 1, 2, 1, 1][i] }); await reload(); await every("otazka", ".asking h1", ".ask h1"); end(); await reload(); await every("odhaleni", ".calm .place", ".reveal h1");
@@ -131,7 +133,7 @@ const overflow = () => {
       const pages = await Promise.all([open(s, "tv3", 1920, 1080), open(s, "tv3", 1280, 640), open(s, "kviz3", 320, 568, 0), open(s, "kviz3", 390, 844, 3)]);
       await Promise.all(pages.map((p) => p.route(/wikimedia|justwatch/, (r) => r.abort())));
       const look = async (label, phone, tv) => { await Promise.all(pages.map(async (p, i) => {
-        await p.reload(); await p.locator(i < 2 ? tv : phone).first().waitFor(); await p.evaluate(() => document.fonts.ready);
+        await p.reload(); await p.locator(i < 2 ? tv : phone).first().waitFor(); await p.evaluate(() => document.fonts.ready.then(() => scrollTo(0, 0)));
         for (const music of i < 2 ? [false, true] : [false]) { await p.evaluate((v) => { document.body.classList.toggle("music", v); dispatchEvent(new Event("resize")); }, music); const n = (await p.evaluate(overflow)).length; if (n) problems.push(`ostrá ${label}, okno ${i + 1}${music ? " s hudbou" : ""}: přetéká ${n}×`); } })); };
       const one = async (label) => { shift += s.state().start - Date.now() + 200; await look(label, ".asking h1", ".ask h1"); shift += s.state().end - Date.now() + 4100; await look(label + " odhalení", ".calm .place", ".reveal h1"); seen++; };
       s.host("trial"); await one("zkušební"); s.host("next");

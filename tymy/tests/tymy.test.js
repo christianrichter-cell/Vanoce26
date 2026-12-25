@@ -22,6 +22,13 @@ start.run({
     s.next(); assert.equal(s.state().step, "break1"); s.send(s.captain(0), "joker", { topic: 1, play: true }); s.host("draw"); assert.equal(s.state().phase, "teams");
     s.next(); assert.ok(s.state().teams.every((t) => !t.decided)); s.next(); assert.equal(s.state().step, "q0"); s.host("draw"); assert.equal(s.state().draws, 3);
   },
+  "pravidla jdou ukázat jen před prvním okruhem a nic nezmění"() {
+    const early = start(9, { draw: false }); assert.equal(early.host("rules").error, "late"); assert.equal(early.state().phase, "signup");
+    const s = start(), before = split(s); s.host("rules"); assert.equal(s.state().phase, "rules"); assert.equal(split(s), before);
+    s.host("trial"); assert.equal(s.state().kind, "trial"); s.play([0, 0, 0]); s.next(); assert.equal(s.state().step, "break1");
+    s.send(s.captain(0), "joker", { topic: 1, play: true }); s.host("rules"); s.next(); assert.equal(s.state().step, "break1"); assert.ok(s.state().teams[0].decided);
+    s.host("rules"); s.host("draw"); assert.equal(s.state().phase, "teams"); s.goto("q0"); s.host("rules"); assert.equal(s.state().step, "q0");
+  },
   "kapitán, jméno týmu a převzetí"() {
     const s = start(), [a, b, c] = s.members(0), cap = s.captain(0), other = [a, b, c].find((n) => n !== cap), foreign = s.members(1)[0];
     assert.equal(s.send(other, "teamName", { name: "Vosy" }).error, "not captain"); assert.equal(s.send(cap, "teamName", { name: "x".repeat(17) }).error, "name");

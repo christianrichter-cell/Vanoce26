@@ -29,12 +29,14 @@ const VEDOUCI = (() => {
       add(main("Rozlosovat týmy", "draw", state.players.length < state.min));
       if (state.players.length < state.min) add(el("p", {}, "Potřeba je aspoň " + state.min + " hráčů, zatím " + state.players.length + "."));
     } else if (p === "teams") {
+      add(main("Vysvětlit pravidla", "rules"), side("Zkušební otázka", "trial"), side("Přeskočit pravidla i zkoušku", "next"), again());
+    } else if (p === "rules") {
       add(main("Zkušební otázka", "trial"), side("Přeskočit zkoušku", "next"), again());
     } else if (p === "break") {
       const decided = state.teams.filter((t) => t.decided).length;
       add(main("Spustit okruh " + state.topicNo, "next"));
       add(el("p", {}, state.topicNo === state.topics ? "Žolíci se dnes už nevolí." : "O žolíkovi rozhodnuto: " + decided + " ze " + state.teams.length + " týmů."));
-      if (state.topicNo === 1) add(again());
+      if (state.topicNo === 1) add(side("Ukázat pravidla", "rules"), again());
       else add(side("Ukončit hru a vyhlásit vítěze", "end", "Opravdu hru ukončit? Zbylé okruhy se už nebudou hrát."));
     } else if (p === "reveal") {
       const trial = state.kind === "trial", last = state.number === state.total || (state.kind === "playoff" && (state.winners.length || state.step === "r1"));
