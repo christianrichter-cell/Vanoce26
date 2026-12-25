@@ -6,3 +6,6 @@ apps-script/Otazky.gs
 tymy/skript/Otazky.gs
 tymy/tests/out/
 tymy/skript/Kviz3-cely.gs
+dvojice/skript/Otazky.gs
+dvojice/skript/Kviz4-cely.gs
+dvojice/tests/out/

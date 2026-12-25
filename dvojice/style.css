@@ -1,0 +1,40 @@
+:root {
+  --spruce: #101b3d;
+  --deep: #0a1228;
+  --branch: #31427d;
+  --snow: #f4f6fd;
+  --moss: #aeb9de;
+  --candle: #f6c453;
+  --mint: #7fcfae;
+  --berry: #c8323c;
+  --gutter: clamp(16px, 5vw, 24px);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; background: var(--spruce); }
+body {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--spruce);
+  color: var(--snow);
+  font: 400 1.0625rem/1.45 "Bellota Text", "Trebuchet MS", sans-serif;
+  overflow-wrap: break-word;
+}
+h1, h2, p { margin: 0; }
+#app { display: flex; flex: 1 0 auto; flex-direction: column; }
+h1, h2 { font-family: "Bellota", "Trebuchet MS", sans-serif; font-weight: 700; line-height: 1.15; text-wrap: balance; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 3px solid var(--candle); outline-offset: 3px; }
+.screen { width: 100%; max-width: 30rem; margin: 0 auto; padding: max(16px, env(safe-area-inset-top)) var(--gutter) 2.5rem; }
+.link { min-height: 44px; font-weight: 700; color: var(--moss); text-align: left; }
+.link:hover { color: var(--snow); }
+.link b { color: var(--snow); }
+.wire { fill: none; stroke: var(--branch); stroke-width: 1.5; }
+.go { display: block; width: 100%; min-height: 56px; margin-top: 18px; padding: 8px 20px; border-radius: 28px; background: var(--candle); color: var(--deep); font-weight: 700; }
+.status { position: fixed; left: 50%; top: max(8px, env(safe-area-inset-top)); transform: translateX(-50%); width: max-content; max-width: calc(100vw - 32px); padding: 6px 16px; border-radius: 20px; background: var(--snow); color: var(--deep); font-size: .9375rem; line-height: 1.3; text-align: center; }
+.status:empty { display: none; }
+.status.stay { position: sticky; top: 0; left: 0; z-index: 1; transform: none; width: 100%; max-width: none; border-radius: 0; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
