@@ -14,7 +14,7 @@ const check = (label, q) => {
   if (!q.fact || q.fact.length > 160) say("délka zajímavosti");
   if (JSON.stringify(q) !== JSON.stringify(q).normalize("NFC") || /undefined|  /.test(JSON.stringify(q))) say("znaky");
 };
-assert.deepEqual(data.topics.map((t) => t.name), ["Česko", "Sport", "Film a seriály", "Příroda a zvířata", "Všehochuť"], "okruhy");
+assert.deepEqual(data.topics.map((t) => t.name), ["Jídlo a pití", "Cestování a svět", "Hudba", "Knihy, pohádky a mytologie", "Vesmír a kosmonautika"], "okruhy");
 data.topics.forEach((t, i) => { assert.equal(t.questions.length, 10, "okruh " + (i + 1)); t.questions.forEach((q, j) => check(i + 1 + "." + (j + 1), q)); });
 check("zkušební", data.trial);
 assert.equal(data.spare.length, 2, "záložní");
@@ -23,8 +23,8 @@ if (new Set(all).size !== 53) wrong.push("některá otázka je tu dvakrát");
 const letters = [0, 0, 0, 0];
 data.topics.forEach((t) => t.questions.forEach((q) => letters[q.correct]++));
 if (letters.some((n) => n < 10 || n > 15)) wrong.push("rozložení písmen " + letters);
-// Opakování z prvních dvou kvízů, když jsou jejich otázky na tomhle počítači.
-for (const old of ["../../apps-script/Otazky.gs", "../../../Kviz2/apps-script/Otazky.gs"].map((p) => path.join(__dirname, p)).filter(fs.existsSync))
-  for (const t of load(old)) for (const q of t.questions) if (all.includes(q.text.toLowerCase().trim())) wrong.push("otázka z minulého kvízu");
+// Opakování z předchozích kvízů, když jsou jejich otázky na tomhle počítači.
+for (const old of ["../../apps-script/Otazky.gs", "../../../Kviz2/apps-script/Otazky.gs", "../../tymy/skript/Otazky.gs"].map((p) => path.join(__dirname, p)).filter(fs.existsSync))
+  for (const t of load(old).topics || load(old)) for (const q of t.questions) if (all.includes(q.text.toLowerCase().trim())) wrong.push("otázka z minulého kvízu");
 assert.deepEqual(wrong, []);
 console.log("otázky: 50 + 1 + 2 v pořádku, písmena " + letters.join(" / "));

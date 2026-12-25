@@ -4,11 +4,11 @@
 const HUDBA = (() => {
   // Pro každý okruh dvě skladby, první do páté otázky, druhá od šesté. Vedle každé je náhradní nahrávka.
   const SONGS = [
-    [["N-WNR6NXnAE", "1y3cu0k8sFw"], ["WIywT8fKVZA", "L0r-Dwr6ui4"]],
-    [["8a-HfNE3EIo", "r78QV5Cwiq0"], ["btPJPFnesV4", "zoK_BifM_cA"]],
-    [["S8PNXgLhkT0", "q-9kPks0IfE"], ["Fe93CLbHjxQ", "TaV1r341wYk"]],
-    [["FTQbiNvZqaY", "Kb7lAMjFuA0"], ["rBrd_3VMC3c", "XxuKucdwuZs"]],
-    [["aQUlA8Hcv4s", "wuJIqmha2Hk"], ["iPUmE-tne5U", "HmR2IZjuMVc"]],
+    [["G3lSONLLx70", "p_hdmt4vpBo"], ["U_JFLb1IItM", "4hswHOEQfj8"]],
+    [["XfR9iY5y94s", "u3w_zuWYtig"], ["dBN86y30Ufc", "DGG7zAdQAsQ"]],
+    [["-DHuW1h1wHw", "vmDDOFXSgAs"], ["dVh3ZzVDZik", "yqIQ1i8WkyE"]],
+    [["OqvHWUZZdP0", "PdNilhpO0jY"], ["gFjveJ5sgeQ", "Xbsla8G_kV4"]],
+    [["54hoKbTWon4", "lTYI9nsj1iw"], ["kpz8lpoLvrA", "Yo98PdmGzvo"]],
   ].reduce((all, pair) => all.concat(pair), []);
   const ENDS = {}; // dál už se nehraje, začne se znovu od začátku
   let player = null, ready = false, on = false, song = 0, spare = 0, errors = 0, since = 0;
