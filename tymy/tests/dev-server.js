@@ -1,3 +1,4 @@
+// S --ostre jsou ve hře skutečné otázky, jinak jen počty na zkoušku.
 // Místní server: http://localhost:8028/tv3 a /kviz3, skutečné skripty na /exec. S --wifi i pro telefony ve stejné síti.
 const http = require("http"), fs = require("fs"), path = require("path");
 const root = path.join(__dirname, "../..");
@@ -30,7 +31,7 @@ module.exports = function create(options = {}) {
 };
 if (require.main === module) {
   const wifi = process.argv.includes("--wifi");
-  const server = module.exports({ questions: require("./zkusebni-otazky.js"), wifi });
+  const server = module.exports(process.argv.includes("--ostre") ? { real: true, wifi } : { questions: require("./zkusebni-otazky.js"), wifi });
   if (process.argv.includes("--roboti")) require("./roboti.js")(server.google);
   server.listen(8028, wifi ? "0.0.0.0" : "127.0.0.1", () => console.log("http://localhost:8028/tv3"));
 }

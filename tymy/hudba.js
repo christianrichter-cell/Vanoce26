@@ -3,15 +3,14 @@
    Nic se nestahuje. První spuštění musí být klepnutím, jinak prohlížeč zvuk nepustí. */
 const HUDBA = (() => {
   // Pro každý okruh dvě skladby, první do páté otázky, druhá od šesté. Vedle každé je náhradní nahrávka.
-  // Zatím jen skladby na zkoušku, skutečné se doplní s otázkami.
   const SONGS = [
-    [["VcS6Gep9yMM", "aYjr-l7mr3I"], ["DlYvi79ssFw", "KrudqHxRN3c"]],
-    [["1MPZRcyTrcU", "McooXVFA1BM"], ["2A_RYkgmjts", "Tcj6IHCtodU"]],
-    [["2A_RYkgmjts", "Tcj6IHCtodU"], ["1MPZRcyTrcU", "McooXVFA1BM"]],
-    [["DlYvi79ssFw", "KrudqHxRN3c"], ["VcS6Gep9yMM", "aYjr-l7mr3I"]],
-    [["1MPZRcyTrcU", "McooXVFA1BM"], ["VcS6Gep9yMM", "aYjr-l7mr3I"]],
+    [["N-WNR6NXnAE", "1y3cu0k8sFw"], ["WIywT8fKVZA", "L0r-Dwr6ui4"]],
+    [["8a-HfNE3EIo", "r78QV5Cwiq0"], ["btPJPFnesV4", "zoK_BifM_cA"]],
+    [["S8PNXgLhkT0", "q-9kPks0IfE"], ["Fe93CLbHjxQ", "TaV1r341wYk"]],
+    [["FTQbiNvZqaY", "Kb7lAMjFuA0"], ["rBrd_3VMC3c", "XxuKucdwuZs"]],
+    [["aQUlA8Hcv4s", "wuJIqmha2Hk"], ["iPUmE-tne5U", "HmR2IZjuMVc"]],
   ].reduce((all, pair) => all.concat(pair), []);
-  const ENDS = { DlYvi79ssFw: 110 }; // dál už se nehraje, začne se znovu od začátku
+  const ENDS = {}; // dál už se nehraje, začne se znovu od začátku
   let player = null, ready = false, on = false, song = 0, spare = 0, errors = 0;
   const box = document.createElement("div"), button = document.createElement("button");
   box.className = "music-box";

@@ -91,7 +91,8 @@
     const over = state.awards.overruled;
     return el("main", { class: "stage final" }, el("h1", {}, won.length > 1 ? "Dělené vítězství: " + list(names) : "Vyhrává " + names[0] + "!"),
       el("div", { class: "podium" }, ...order.map((t) => el("div", { class: "step p" + t.place + " t" + t.team }, el("b", {}, t.name), el("span", {}, number(t.score)), el("i", {}, t.place + ".")))),
-      el("ul", { class: "awards" }, ...best, over && el("li", {}, el("small", {}, "Pravdu, ale přehlasovaní"), el("b", {}, list(over.players.map(nameOf))), el("small", {}, over.count + "×"))));
+      el("ul", { class: "awards" }, ...best, over && el("li", {}, el("small", {}, "Pravdu, ale přehlasovaní"), el("b", {}, list(over.players.map(nameOf))), el("small", {}, over.count + "×"))),
+      el("a", { class: "credits", href: "tymy/fotky.html" }, "Autoři fotek"));
   }
 
   function photo(stage) {

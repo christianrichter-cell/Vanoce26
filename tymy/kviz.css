@@ -80,6 +80,7 @@
 .reveal .a3.right { outline-color: var(--candle); }
 .reveal .fact { margin-top: calc(2.5 * var(--u)); color: var(--snow); }
 .final { text-align: center; }
+.credits { position: fixed; right: calc(2 * var(--u)); bottom: calc(1 * var(--u)); color: inherit; opacity: .6; font-size: calc(1.8 * var(--u)); }
 .final h1 { font-size: calc(9 * var(--u)); }
 .podium { display: flex; align-items: flex-end; justify-content: center; margin-top: calc(4 * var(--u)); }
 .step { display: flex; flex-direction: column; width: calc(32 * var(--u)); margin: 0 calc(1 * var(--u)); }

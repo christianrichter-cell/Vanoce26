@@ -1,4 +1,4 @@
-// NODE_PATH=<složka s playwright>/node_modules CHROME=<prohlížeč> node tymy/tests/ui.test.js [telefon|vedouci|velikosti|media|hra|napor]
+// NODE_PATH=<složka s playwright>/node_modules CHROME=<prohlížeč> node tymy/tests/ui.test.js [telefon|vedouci|velikosti|media|ostre|hra|napor]
 const { chromium } = require("playwright");
 const fs = require("fs"), path = require("path"), assert = require("assert"), create = require("./dev-server.js");
 const NAMES = ["Chris", "Káťa", "Maxmiliánka", "Švagr Zdeněk", "Babička Mája", "Teta Růžena", "Děda", "WWWWWWWWWWWW", "Matouš"];
@@ -84,7 +84,7 @@ const overflow = () => {
       s.ask({ quiz: "join", id: uid(8), name: "Matouš" }); await button(p, "Rozlosovat týmy").click(); await tv.getByText("Losujeme týmy").waitFor(); await nap(1500); await check(tv, "tv-losovani-micha"); await nap(3000); const half = await tv.locator(".columns li").count(); assert.ok(half > 1 && half < 9, "v půlce je rozlosovaná část: " + half); await tv.screenshot({ path: path.join(out, "tv-losovani.png") }); await tv.getByText("Sedněte si k sobě").waitFor();
       assert.equal(s.state().draws, 1); await button(p, "Losovat znovu").click(); await tv.getByText("Losujeme týmy").waitFor(); assert.equal(s.state().draws, 2); await button(p, "Zkušební otázka").click(); await p.locator(".answer").first().waitFor();
       await p.locator(".manage li", { hasText: "Matouš" }).getByRole("button", { name: "Pozastavit" }).click(); await p.getByText("má pauzu").waitFor(); await button(p, "Vrátit").click(); await button(p, "Vrátit").waitFor({ state: "detached" });
-      await button(p, "Připravit první okruh").click(); await p.getByText("O žolíkovi rozhodnuto: 0 ze 3 týmů.").waitFor(); const t = s.state().teams[1]; s.send(index(s, t.captain), "joker", { topic: 1, play: true }); await p.getByText("O žolíkovi rozhodnuto: 1 ze 3 týmů.").waitFor(); assert.equal(await p.getByText(/hraje|zahraje/).count(), 0);
+      await button(p, "Připravit první okruh").click(); await p.getByText("O žolíkovi rozhodnuto: 0 ze 3 týmů.").waitFor(); const t = s.state().teams.find((x) => !x.members.includes(s.state(0).me.no)); s.send(index(s, t.captain), "joker", { topic: 1, play: true }); await p.getByText("O žolíkovi rozhodnuto: 1 ze 3 týmů.").waitFor(); assert.equal(await p.getByText(/hraje|zahraje/).count(), 0);
       assert.equal(await button(p, "Ukončit hru").count(), 0); await button(p, "Spustit okruh 1").click(); await tv.getByText("Žolíka hraje: " + t.name).waitFor(); await p.locator(".answer").first().waitFor(); for (let i = 0; i < 9; i++) s.send(i, "vote", { choice: 0 });
       await button(p, "Neuznat otázku").click(); await p.getByText("Tahle otázka se nepočítá.").waitFor(); await tv.getByText("Otázka se nepočítá").waitFor(); assert.deepEqual(s.state().teams.map((x) => x.score), [0, 0, 0]);
       await p.locator(".manage li", { hasText: "Matouš" }).getByRole("button", { name: "Uvolnit" }).click(); await p.getByText("čeká na návrat").waitFor(); const back = await open(s, "kviz3", 390, 844, 77); await back.getByLabel("Tvoje jméno").fill("Matouš"); await button(back, "Vstoupit do hry").click(); await back.getByText("Otázka se nepočítá").waitFor();
@@ -119,9 +119,25 @@ const overflow = () => {
       await page.route("https://obrazky.test/**", (r) => (r.request().url().includes("spatna") ? r.abort() : r.fulfill({ contentType: "image/svg+xml", body: '<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080"><rect width="100%" height="100%" fill="#888"/></svg>' })));
       await page.locator(".ask h1").waitFor(); await page.evaluate(() => { FOTKY.PHOTOS[0] = ["https://obrazky.test/okruh", null, "https://obrazky.test/druha", "https://obrazky.test/spatna"]; window.hrano = []; const old = HUDBA.topic; HUDBA.topic = (a, b) => { window.hrano.push([a, b].join()); old(a, b); }; });
       const src = () => page.evaluate(() => (document.querySelector(".photo img") || {}).src || null);
-      ask(2); await page.waitForFunction(() => !FOTKY.waiting() && document.querySelector(".photo img")); assert.equal(await src(), "https://obrazky.test/druha"); await check(page, "tv-foto");
+      ask(2); await page.waitForFunction(() => !FOTKY.waiting() && document.querySelector(".photo img")?.src.endsWith("druha")); assert.equal(await src(), "https://obrazky.test/druha"); await check(page, "tv-foto");
       ask(3); await page.waitForFunction(() => !document.body.classList.contains("with-photo")); assert.ok(await page.locator(".ask h1").count()); ask(4); await page.waitForFunction(() => document.querySelector(".photo img")?.src.endsWith("okruh"));
       ask(6); await page.waitForFunction(() => hrano.includes("1,6")); const songs = await page.evaluate(() => HUDBA.number()); assert.equal(songs, 1); ask(1, 2); await page.waitForFunction(() => hrano.includes("2,1")); assert.equal(await page.evaluate(() => HUDBA.number()), 2);
+    },
+    // Skutečné otázky (jen na počítači, kde jsou): každá se musí vejít na televizi i malý telefon. Hlásí jen čísla, žádné texty.
+    async ostre() {
+      if (!fs.existsSync(path.join(__dirname, "../skript/Otazky.gs"))) { console.log("     Otazky.gs tu není"); return; }
+      const s = await site({ LEAD: 60000, TOPIC_LEAD: 60000, LIMIT: 60000, SOLO_LIMIT: 60000 }, { real: true }), real = Date.now; let shift = 0, seen = 0; Date.now = () => real() + shift;
+      crowd(s); s.host("draw"); shift += 9000;
+      const pages = await Promise.all([open(s, "tv3", 1920, 1080), open(s, "tv3", 1280, 640), open(s, "kviz3", 320, 568, 0), open(s, "kviz3", 390, 844, 3)]);
+      await Promise.all(pages.map((p) => p.route(/wikimedia|justwatch/, (r) => r.abort())));
+      const look = async (label, phone, tv) => { await Promise.all(pages.map(async (p, i) => {
+        await p.reload(); await p.locator(i < 2 ? tv : phone).first().waitFor(); await p.evaluate(() => document.fonts.ready);
+        for (const music of i < 2 ? [false, true] : [false]) { await p.evaluate((v) => { document.body.classList.toggle("music", v); dispatchEvent(new Event("resize")); }, music); const n = (await p.evaluate(overflow)).length; if (n) problems.push(`ostrá ${label}, okno ${i + 1}${music ? " s hudbou" : ""}: přetéká ${n}×`); } })); };
+      const one = async (label) => { shift += s.state().start - Date.now() + 200; await look(label, ".asking h1", ".ask h1"); shift += s.state().end - Date.now() + 4100; await look(label + " odhalení", ".calm .place", ".reveal h1"); seen++; };
+      s.host("trial"); await one("zkušební"); s.host("next");
+      for (let q = 1; q <= 50; q++) { s.host("next"); if (s.state().phase === "break") s.host("next"); await one(String(q)); }
+      for (let r = 1; r <= 2; r++) { s.host("next"); if (s.state().phase !== "question") break; await one("záložní " + r); }
+      Date.now = real; assert.equal(seen, 53);
     },
     // Celá hra v devíti telefonech, body se počítají i nezávisle.
     async hra() {
