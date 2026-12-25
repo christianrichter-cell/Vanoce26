@@ -28,6 +28,12 @@
 - Nepotvrzený návrh neplatí a žolík zůstává. Kdo hraje sám nebo má spoluhráče v pauze, rozhoduje bez potvrzení.
 - Ostatní týmy ani vedoucí se před odhalením nedozví, co tým zvolil. Nepoužitý platí v 5. okruhu.
 
+## Tajné skóre
+- Celkové body a pořadí týmů se ukážou jen v pauze po 3. okruhu a na konci hry (vyhodnocení). Jinde je nevidí televize, hráči ani vedoucí a server je vůbec neposílá.
+- Po každé otázce je dál vidět, jak kdo hlasoval, která odpověď je správná a kolik bodů tým za tu otázku dostal.
+- Pauzy po 1., 2. a 4. okruhu jsou bez pořadí, jen s tím, že skóre je tajné.
+- Konec po okruhu předčasně ukáže vyhodnocení hned. Rozstřel prozradí jen to, kdo je v remíze.
+
 ## Rozstřel a vyznamenání
 - Rozstřel jako v trojce, neshoda znamená, že tým neodpověděl.
 - Vyznamenání: nejlepší z každé dvojice a „měl pravdu, ale nechal se přemluvit“, obojí podle prvního hlasu.
